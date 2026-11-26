@@ -92,10 +92,10 @@ export function WorldView({ themeId }: { themeId: string }) {
                           aria-label={`Level ${level}${locked ? ", locked" : done ? `, ${s} stars` : ""}`}
                           className={`flex items-center justify-center rounded-full font-bold transition-transform active:scale-95 ${
                             isCurrent
-                              ? "h-[76px] w-[76px] bg-coral text-[24px] text-white shadow-[0_6px_0_#c94b3f] ring-8 ring-coral/15"
+                              ? "h-[76px] w-[76px] bg-coral text-[24px] text-white shadow-[0_6px_0_#c4501f] ring-8 ring-coral/15"
                               : done
-                                ? "h-16 w-16 bg-seal text-white shadow-[0_5px_0_#061f3a]"
-                                : "h-16 w-16 bg-surface-2 text-muted shadow-[0_5px_0_#1d4f80]"
+                                ? "h-16 w-16 bg-seal text-white shadow-[0_5px_0_#3a7aa0]"
+                                : "h-16 w-16 bg-surface-2 text-muted shadow-[0_5px_0_#01111f]"
                           }`}
                         >
                           {locked ? (

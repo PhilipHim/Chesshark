@@ -154,7 +154,7 @@ export function PuzzleSolver({ puzzle, onFinish, lang = "de", header, footer }: 
           onMove={state === "playing" || state === "wrong" ? onMove : undefined}
           highlight={
             hint && expected
-              ? { from: expected.slice(0, 2), to: expected.slice(0, 2), color: "rgba(255, 111, 97, 0.55)" }
+              ? { from: expected.slice(0, 2), to: expected.slice(0, 2), color: "rgba(255, 107, 53, 0.55)" }
               : lastMove
           }
         />

@@ -19,12 +19,12 @@ type Props = {
   id?: string;
 };
 
-const LIGHT = "#eef4fa";
-const DARK = "#82acd3";
+const LIGHT = "#e6eff6";
+const DARK = "#539cc5";
 const LAST_LIGHT = "#f4e88e";
 const LAST_DARK = "#d6c766";
 const isDark = (sq: string) => (sq.charCodeAt(0) - 97 + Number(sq[1])) % 2 === 1;
-const SELECTED = "rgba(255, 111, 97, 0.5)";
+const SELECTED = "rgba(255, 107, 53, 0.5)";
 
 export function Board({ fen, orientation = "white", arrows = [], highlight, badge, onMove, id = "board" }: Props) {
   const [selected, setSelected] = useState<string | null>(null);

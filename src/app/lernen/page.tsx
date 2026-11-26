@@ -32,9 +32,9 @@ export default function LearnPage() {
       >
         <h3 className="text-[16px] font-semibold leading-snug">{c.name}</h3>
         <div className="mt-3 flex items-center gap-2.5">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-seal/40">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas">
             <div
-              className="h-full rounded-full bg-white"
+              className="h-full rounded-full bg-seal"
               style={{ width: `${(finished / Math.max(1, trainable.length)) * 100}%` }}
             />
           </div>

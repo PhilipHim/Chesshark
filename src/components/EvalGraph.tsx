@@ -39,7 +39,7 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
           />
         ) : null,
       )}
-      <line x1={ply * step} x2={ply * step} y1="0" y2={H} stroke="#ff6f61" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <line x1={ply * step} x2={ply * step} y1="0" y2={H} stroke="#ff6b35" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

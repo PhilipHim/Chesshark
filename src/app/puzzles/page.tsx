@@ -62,8 +62,8 @@ export default function PuzzlesHub() {
             <Link key={t.id} href={`/puzzles/${t.id}`} className="rounded-2xl bg-surface p-4 transition-colors hover:bg-surface-2">
               <p className="truncate text-[16px] font-semibold">{t.name}</p>
               <div className="mt-3 flex items-center gap-2.5">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-seal/40">
-                  <div className="h-full rounded-full bg-white" style={{ width: `${(passed / LEVEL_COUNT) * 100}%` }} />
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-canvas">
+                  <div className="h-full rounded-full bg-seal" style={{ width: `${(passed / LEVEL_COUNT) * 100}%` }} />
                 </div>
                 <span className="tabular font-mono text-[12px] text-muted">
                   {passed}/{LEVEL_COUNT}

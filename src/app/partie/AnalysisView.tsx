@@ -107,7 +107,7 @@ function Analysis({
   const showBest =
     current && current.bestUci && current.bestUci !== current.uci && !["best", "forced", "brilliant", "great"].includes(current.cls);
   const arrows = showBest
-    ? [{ startSquare: current!.bestUci!.slice(0, 2), endSquare: current!.bestUci!.slice(2, 4), color: "rgba(255,111,97,0.85)" }]
+    ? [{ startSquare: current!.bestUci!.slice(0, 2), endSquare: current!.bestUci!.slice(2, 4), color: "rgba(255,107,53,0.85)" }]
     : [];
 
   const touchX = useRef<number | null>(null);

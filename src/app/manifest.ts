@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Schachpartien analysieren, Puzzles und Eröffnungen",
     start_url: "/",
     display: "standalone",
-    background_color: "#2a6db2",
-    theme_color: "#2a6db2",
+    background_color: "#03203d",
+    theme_color: "#03203d",
     lang: "de",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

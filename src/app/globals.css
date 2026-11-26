@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #2a6db2;
-  --surface: #3b80c4;
-  --surface-2: #488dcf;
-  --elevated: #579bdb;
-  --seal: #0f3a66;
-  --line: rgba(255, 255, 255, 0.14);
-  --ink: #ffffff;
-  --muted: #d2e4f4;
-  --coral: #ff6f61;
-  --coral-press: #ec5a4c;
-  --good: #7fe0b4;
-  --bad: #ffb0a8;
+  --canvas: #03203d;
+  --surface: #0a2d50;
+  --surface-2: #113a63;
+  --elevated: #194873;
+  --seal: #539cc5;
+  --line: rgba(83, 156, 197, 0.18);
+  --ink: #f4f8fb;
+  --muted: #9db8cf;
+  --coral: #ff6b35;
+  --coral-press: #e85a26;
+  --good: #3fbf8f;
+  --bad: #ff8a65;
 }
 
 @theme inline {
@@ -54,7 +54,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--coral);
   outline-offset: 2px;
   border-radius: 8px;
 }

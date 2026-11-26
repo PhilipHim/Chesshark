@@ -77,7 +77,7 @@ export default function SettingsPage() {
               onKeyDown={(e) => e.key === "Enter" && saveUser()}
               autoCapitalize="none"
               autoCorrect="off"
-              className="h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3.5 outline-none ring-1 ring-line focus:ring-2 focus:ring-white"
+              className="h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3.5 outline-none ring-1 ring-line focus:ring-2 focus:ring-seal"
             />
             <Button variant="primary" onClick={saveUser}>
               Speichern

@@ -194,7 +194,7 @@ function PasteDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-[#0b2340]/60 md:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end bg-[#010c18]/70 md:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal

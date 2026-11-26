@@ -83,7 +83,7 @@ export function FreeBoard({
                 highlight={last.from && last.to ? { from: last.from, to: last.to } : null}
                 arrows={
                   prefs.showArrow && best
-                    ? [{ startSquare: best.slice(0, 2), endSquare: best.slice(2, 4), color: "rgba(255,111,97,0.85)" }]
+                    ? [{ startSquare: best.slice(0, 2), endSquare: best.slice(2, 4), color: "rgba(255,107,53,0.85)" }]
                     : []
                 }
               />

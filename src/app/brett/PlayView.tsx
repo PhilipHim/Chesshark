@@ -60,7 +60,7 @@ export function PlayView() {
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={`rounded-2xl p-4 text-left transition-colors ${
-              tab === id ? "bg-surface-2 ring-2 ring-white/80" : "bg-surface hover:bg-surface-2"
+              tab === id ? "bg-surface-2 ring-2 ring-seal" : "bg-surface hover:bg-surface-2"
             }`}
           >
             <Icon size={26} className={tab === id ? "text-ink" : "text-muted"} />

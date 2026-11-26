@@ -6,16 +6,16 @@ Brief: A private chess trainer for one player. It analyses chess.com games, trai
 
 | Role | Value | Use |
 | --- | --- | --- |
-| Canvas | `#2A6DB2` sky blue | Page background |
-| Surface | `#3B80C4` | Cards and grouped content |
-| Surface 2 | `#488DCF` | Controls, pressed rows |
-| Seal | `#0F3A66` deep blue | Passed levels, toggles, track backgrounds |
-| Ink | `#FFFFFF` | Primary text |
-| Muted | `#D2E4F4` | Secondary text |
-| Coral | `#FF6F61` | Primary action, active tab, engine arrows. Rare. |
-| Good | `#7FE0B4` | Correct answers only |
+| Canvas | `#03203D` Egyptian blue | Page background |
+| Surface | `#0A2D50` | Cards and grouped content |
+| Surface 2 | `#113A63` | Controls, pressed rows |
+| Seal | `#539CC5` stone blue | Dark board squares, passed levels, toggles, progress |
+| Ink | `#F4F8FB` | Primary text |
+| Muted | `#9DB8CF` | Secondary text |
+| Coral | `#FF6B35` sunset orange | Primary action, active tab, engine arrows. Rare. |
+| Good | `#3FBF8F` | Correct answers only |
 
-Board: light `#EEF4FA`, dark `#82ACD3`. Last move: solid yellow `#F4E88E` / `#D6C766`. Move classifications use the chess.com colors and round icons (`ClassIcon`). Text is kept to the minimum: names, numbers, one action.
+Board: light `#E6EFF6`, dark `#539CC5`. Last move: solid yellow `#F4E88E` / `#D6C766`. Move classifications use the chess.com colors and round icons (`ClassIcon`). Text is kept to the minimum: names, numbers, one action.
 
 ## Type
 

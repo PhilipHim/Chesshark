@@ -148,7 +148,7 @@ export function BotGame({
               highlight={last ? { from: last.from, to: last.to } : null}
               arrows={
                 activeHint
-                  ? [{ startSquare: activeHint.slice(0, 2), endSquare: activeHint.slice(2, 4), color: "rgba(255,111,97,0.85)" }]
+                  ? [{ startSquare: activeHint.slice(0, 2), endSquare: activeHint.slice(2, 4), color: "rgba(255,107,53,0.85)" }]
                   : []
               }
             />
