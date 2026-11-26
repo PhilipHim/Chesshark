@@ -105,17 +105,17 @@ export function BotGame({
 
   const analyse = async () => {
     setSaving(true);
-    const user = (await getSetting("chesscomUser")) || "Du";
+    const user = (await getSetting("chesscomUser")) || "You";
     const pgnGame = new Chess();
     for (const p of plies) pgnGame.move(p.san);
-    const botName = `Chesser Bot Stufe ${bot.level}`;
-    pgnGame.setHeader("Event", "Chesser gegen Bot");
+    const botName = `Chesser Bot level ${bot.level}`;
+    pgnGame.setHeader("Event", "Chesser vs bot");
     pgnGame.setHeader("White", userColor === "w" ? user : botName);
     pgnGame.setHeader("Black", userColor === "b" ? user : botName);
     pgnGame.setHeader("Date", new Date().toISOString().slice(0, 10).replace(/-/g, "."));
     pgnGame.setHeader("Result", over?.result ?? "*");
     const id = await importPgn(pgnGame.pgn());
-    router.push(`/partie?id=${encodeURIComponent(id)}`);
+    router.push(`/game?id=${encodeURIComponent(id)}`);
   };
 
   const last = plies[plies.length - 1];
@@ -124,9 +124,9 @@ export function BotGame({
   const top = orientation === "white" ? "b" : "w";
   const row = (c: "w" | "b") =>
     c === botColor ? (
-      <PlayerRow name={bot.name} detail={`Bot, Stufe ${bot.level}`} color={c} material={material} active={!over && turn === c} />
+      <PlayerRow name={bot.name} detail={`Bot, level ${bot.level}`} color={c} material={material} active={!over && turn === c} />
     ) : (
-      <PlayerRow name="Du" color={c} material={material} active={!over && turn === c} />
+      <PlayerRow name="You" color={c} material={material} active={!over && turn === c} />
     );
 
   const userWon = over && ((over.result === "1-0" && userColor === "w") || (over.result === "0-1" && userColor === "b"));
@@ -135,7 +135,7 @@ export function BotGame({
 
   return (
     <div>
-      <PageHeader title={`Gegen ${bot.name}`} back={{ onClick: onExit, label: "Spielen" }} />
+      <PageHeader title={`Vs ${bot.name}`} back={{ onClick: onExit, label: "Play" }} />
       <BoardLayout
         board={
           <div>
@@ -160,23 +160,23 @@ export function BotGame({
             <Panel className="p-4">
               {over ? (
                 <div>
-                  <p className="text-[22px] font-bold">{draw ? "Remis" : userWon ? "Gewonnen" : "Verloren"}</p>
+                  <p className="text-[22px] font-bold">{draw ? "Draw" : userWon ? "You won" : "You lost"}</p>
                   <p className="text-[15px] text-muted">
                     {over.reason} · {over.result.replace("1/2", "½")}
                   </p>
                   <div className="mt-4 grid gap-2">
                     <Button variant="primary" size="lg" onClick={analyse} disabled={saving || plies.length < 2}>
-                      {saving ? "Wird gespeichert..." : "Partie analysieren"}
+                      {saving ? "Saving..." : "Analyse game"}
                     </Button>
                     <Button onClick={onRestart}>
-                      <IconRefresh size={18} /> Neue Partie
+                      <IconRefresh size={18} /> New game
                     </Button>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[17px] font-semibold">{botTurn ? `${bot.name} denkt nach...` : "Du bist am Zug"}</p>
-                  {chess.inCheck() && <span className="text-[14px] font-semibold text-bad">Schach</span>}
+                  <p className="text-[17px] font-semibold">{botTurn ? `${bot.name} is thinking...` : "Your move"}</p>
+                  {chess.inCheck() && <span className="text-[14px] font-semibold text-bad">Check</span>}
                 </div>
               )}
             </Panel>
@@ -185,21 +185,21 @@ export function BotGame({
               <div className="flex gap-2">
                 {prefs.allowHints && (
                   <Button className="flex-1" onClick={askHint} disabled={botTurn || hintLoading}>
-                    <IconBulb size={18} /> Tipp
+                    <IconBulb size={18} /> Hint
                   </Button>
                 )}
                 {prefs.allowTakeback && (
-                  <IconButton label="Zug zurücknehmen" onClick={takeback} disabled={plies.length === 0}>
+                  <IconButton label="Take back" onClick={takeback} disabled={plies.length === 0}>
                     <IconUndo />
                   </IconButton>
                 )}
-                <IconButton label="Brett drehen" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
+                <IconButton label="Flip board" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
                   <IconFlip />
                 </IconButton>
                 <IconButton
-                  label="Aufgeben"
+                  label="Resign"
                   onClick={() => {
-                    if (window.confirm("Partie aufgeben?")) {
+                    if (window.confirm("Resign this game?")) {
                       generation.current++;
                       getEngine().cancelAll();
                       setResigned(true);

@@ -27,7 +27,7 @@ export default function LearnPage() {
     return (
       <Link
         key={c.slug}
-        href={`/lernen/eroeffnung/${c.slug}`}
+        href={`/learn/opening/${c.slug}`}
         className="rounded-2xl bg-surface p-4 transition-colors hover:bg-surface-2"
       >
         <h3 className="text-[16px] font-semibold leading-snug">{c.name}</h3>
@@ -55,7 +55,7 @@ export default function LearnPage() {
           return (
             <Link
               key={l.slug}
-              href={`/lernen/lektion/${l.slug}`}
+              href={`/learn/lesson/${l.slug}`}
               className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
             >
               <span
@@ -75,13 +75,13 @@ export default function LearnPage() {
 
   return (
     <div>
-      <PageHeader title="Lernen" />
+      <PageHeader title="Learn" />
 
       <Section
-        title="Deine Eröffnungen"
+        title="Your openings"
         aside={
           <button onClick={() => setEditing((e) => !e)} className="text-[15px] font-semibold text-ink">
-            {editing ? "Fertig" : "Bearbeiten"}
+            {editing ? "Done" : "Edit"}
           </button>
         }
       >
@@ -90,7 +90,7 @@ export default function LearnPage() {
             {(["w", "b"] as const).map((side) => (
               <div key={side}>
                 <p className="px-4 pt-3 text-[13px] font-semibold text-muted">
-                  {side === "w" ? "Mit Weiß" : "Mit Schwarz"}
+                  {side === "w" ? "As White" : "As Black"}
                 </p>
                 {courses
                   .filter((c) => c.side === side)
@@ -113,21 +113,21 @@ export default function LearnPage() {
               onClick={() => setEditing(true)}
               className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/30 text-[15px] font-semibold text-muted hover:border-white/60 hover:text-ink"
             >
-              <IconPlus size={18} /> Eröffnungen wählen
+              <IconPlus size={18} /> Choose openings
             </button>
           )
         )}
       </Section>
 
       {others.length > 0 && !editing && (
-        <Section title={myCourses.length ? "Weitere" : "Eröffnungen"}>
+        <Section title={myCourses.length ? "More" : "Openings"}>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{others.map(courseCard)}</div>
         </Section>
       )}
 
       <div className="grid gap-x-6 lg:grid-cols-2">
-        <Section title="Mittelspiel">{lessonList("mittelspiel")}</Section>
-        <Section title="Endspiel">{lessonList("endspiel")}</Section>
+        <Section title="Middlegame">{lessonList("mittelspiel")}</Section>
+        <Section title="Endgame">{lessonList("endspiel")}</Section>
       </div>
     </div>
   );

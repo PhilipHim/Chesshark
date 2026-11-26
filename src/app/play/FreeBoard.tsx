@@ -69,7 +69,7 @@ export function FreeBoard({
 
   return (
     <div>
-      <PageHeader title="Freies Brett" back={{ onClick: onExit, label: "Spielen" }} />
+      <PageHeader title="Free board" back={{ onClick: onExit, label: "Play" }} />
       <BoardLayout
         board={
           <div className="flex gap-2">
@@ -94,21 +94,21 @@ export function FreeBoard({
           <div className="space-y-3">
             <div className="flex gap-2">
               <IconButton
-                label="Zug zurück"
+                label="Undo move"
                 onClick={() => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h))}
                 disabled={history.length < 2}
               >
                 <IconUndo />
               </IconButton>
-              <IconButton label="Neu aufbauen" onClick={() => setHistory([{ fen: initial }])}>
+              <IconButton label="Reset board" onClick={() => setHistory([{ fen: initial }])}>
                 <IconRefresh />
               </IconButton>
-              <IconButton label="Brett drehen" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
+              <IconButton label="Flip board" onClick={() => setOrientation((o) => (o === "white" ? "black" : "white"))}>
                 <IconFlip />
               </IconButton>
               <div className="flex-1" />
               {lines[0] && engineOn && (
-                <span className="tabular self-center font-mono text-[13px] text-muted">Tiefe {lines[0].depth}</span>
+                <span className="tabular self-center font-mono text-[13px] text-muted">Depth {lines[0].depth}</span>
               )}
             </div>
 
@@ -136,8 +136,8 @@ export function FreeBoard({
 
             <Panel className="divide-y divide-line">
               <Toggle label="Bewertungsbalken" checked={prefs.showEval} onChange={(v) => setPref("showEval", v)} />
-              <Toggle label="Besten Zug als Pfeil" checked={prefs.showArrow} onChange={(v) => setPref("showArrow", v)} />
-              <Toggle label="Engine-Varianten" checked={prefs.showLines} onChange={(v) => setPref("showLines", v)} />
+              <Toggle label="Best move arrow" checked={prefs.showArrow} onChange={(v) => setPref("showArrow", v)} />
+              <Toggle label="Engine lines" checked={prefs.showLines} onChange={(v) => setPref("showLines", v)} />
             </Panel>
           </div>
         }

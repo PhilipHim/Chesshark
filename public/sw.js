@@ -1,11 +1,11 @@
 // Offline support. Pages are network-first so deploys show up right away;
 // hashed build files, the engine and puzzle data are cache-first.
-const VERSION = "chesser-v1";
+const VERSION = "chesser-v2";
 const PRECACHE = [
   "/",
-  "/brett",
+  "/play",
   "/puzzles",
-  "/lernen",
+  "/learn",
   "/engine/stockfish-19-lite-single.js",
   "/engine/stockfish-19-lite-single.wasm",
   "/puzzles/index.json",

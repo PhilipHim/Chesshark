@@ -17,7 +17,7 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="none"
       role="img"
-      aria-label="Bewertungsverlauf der Partie"
+      aria-label="Evaluation graph of the game"
       className="h-20 w-full cursor-pointer overflow-hidden rounded-xl bg-[#173f68]"
       onClick={(e) => {
         const r = (e.currentTarget as SVGElement).getBoundingClientRect();

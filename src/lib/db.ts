@@ -94,6 +94,9 @@ class ChesserDB extends Dexie {
       lessons: "id",
     });
     this.version(2).stores({ themeProgress: "theme, updatedAt" });
+    this.version(3)
+      .stores({})
+      .upgrade((tx) => tx.table("explanations").clear());
   }
 }
 

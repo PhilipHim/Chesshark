@@ -31,7 +31,7 @@ export function LessonView({ slug }: { slug: string }) {
     return (
       <div>
         <PageHeader
-          title={`Übung ${exIdx + 1} von ${lesson.exercises.length}`}
+          title={`Exercise ${exIdx + 1} of ${lesson.exercises.length}`}
           subtitle={lesson.title}
           back={{ onClick: () => setExIdx(null), label: lesson.title }}
         />
@@ -56,7 +56,7 @@ export function LessonView({ slug }: { slug: string }) {
                     setExIdx(last ? null : exIdx + 1);
                   }}
                 >
-                  {last ? "Lektion abschließen" : "Nächste Übung"}
+                  {last ? "Finish lesson" : "Next exercise"}
                 </Button>
               </div>
             )
@@ -70,8 +70,8 @@ export function LessonView({ slug }: { slug: string }) {
     <div className="max-w-2xl">
       <PageHeader
         title={lesson.title}
-        subtitle={lesson.phase === "mittelspiel" ? "Mittelspiel" : "Endspiel"}
-        back={{ href: "/lernen", label: "Lernen" }}
+        subtitle={lesson.phase === "mittelspiel" ? "Middlegame" : "Endgame"}
+        back={{ href: "/learn", label: "Learn" }}
       />
       <div className="space-y-6">
         {lesson.sections.map((s) => (
@@ -83,7 +83,7 @@ export function LessonView({ slug }: { slug: string }) {
       </div>
       {lesson.exercises.length > 0 && (
         <Button variant="primary" size="lg" className="mt-8 w-full sm:w-auto sm:min-w-60" onClick={() => setExIdx(0)}>
-          {lesson.exercises.length} Übung{lesson.exercises.length === 1 ? "" : "en"} starten
+          Start {lesson.exercises.length} exercise{lesson.exercises.length === 1 ? "" : "s"}
         </Button>
       )}
     </div>

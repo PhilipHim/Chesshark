@@ -120,7 +120,6 @@ export function LevelSession({
         <PuzzleSolver
           key={puzzle.id}
           puzzle={puzzle}
-          lang="en"
           onFinish={onFinish}
           header={
             <div className="flex items-center gap-3">

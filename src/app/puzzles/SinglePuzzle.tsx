@@ -43,14 +43,13 @@ export function SinglePuzzle({ mode }: { mode: "daily" | "mistakes" }) {
         <Panel className="max-w-lg p-5 text-[15px] leading-relaxed text-muted">
           {mode === "daily"
             ? "The daily puzzle from chess.com could not be loaded. Check your connection and try again."
-            : "No mistakes yet. Analyse a few of your games first, then the positions where you went wrong show up here."}
+            : "No mistakes yet. Analyse a few games first."}
         </Panel>
       )}
       {puzzle && (
         <PuzzleSolver
           key={puzzle.id}
           puzzle={puzzle}
-          lang="en"
           onFinish={(r) => {
             setDone(true);
             void recordAttempt(puzzle, r === "solved");

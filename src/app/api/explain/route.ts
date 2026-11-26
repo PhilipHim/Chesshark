@@ -3,7 +3,7 @@ import { generateJson } from "@/lib/gemini";
 type Moment = {
   ply: number;
   moveLabel: string;
-  color: "Weiß" | "Schwarz";
+  color: "White" | "Black";
   san: string;
   cls: string;
   evalBefore: string;
@@ -18,7 +18,7 @@ type GameRequest = {
   kind: "game";
   white: string;
   black: string;
-  userColor: "Weiß" | "Schwarz" | null;
+  userColor: "White" | "Black" | null;
   opening?: string;
   result: string;
   accuracy: { white: number; black: number };
@@ -26,9 +26,9 @@ type GameRequest = {
   moments: Moment[];
 };
 
-type MoveRequest = { kind: "move"; userColor: "Weiß" | "Schwarz" | null; moves: string; moment: Moment };
+type MoveRequest = { kind: "move"; userColor: "White" | "Black" | null; moves: string; moment: Moment };
 
-type PuzzleRequest = { kind: "puzzle"; fen: string; toMove: "Weiß" | "Schwarz"; solution: string[]; themes: string; lang?: "de" | "en" };
+type PuzzleRequest = { kind: "puzzle"; fen: string; toMove: "White" | "Black"; solution: string[]; themes: string };
 
 type Body = GameRequest | MoveRequest | PuzzleRequest;
 
@@ -42,37 +42,37 @@ function rateLimited(ip: string) {
 }
 
 const momentLine = (m: Moment) =>
-  `- Halbzug ${m.ply} (${m.moveLabel}, ${m.color}): gespielt ${m.san} → Einstufung "${m.cls}". ` +
-  `Bewertung vorher ${m.evalBefore}, danach ${m.evalAfter}. ` +
-  `Bester Zug laut Engine: ${m.bestSan ?? "-"} (Variante: ${m.bestLine.join(" ") || "-"}). ` +
-  `Engine-Fortsetzung nach dem gespielten Zug: ${m.replyLine.join(" ") || "-"}. FEN vor dem Zug: ${m.fenBefore}`;
+  `- Ply ${m.ply} (${m.moveLabel}, ${m.color}): played ${m.san}, classified "${m.cls}". ` +
+  `Eval before ${m.evalBefore}, after ${m.evalAfter}. ` +
+  `Engine best move: ${m.bestSan ?? "-"} (line: ${m.bestLine.join(" ") || "-"}). ` +
+  `Engine continuation after the played move: ${m.replyLine.join(" ") || "-"}. FEN before the move: ${m.fenBefore}`;
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
-  if (rateLimited(ip)) return Response.json({ error: "Zu viele Anfragen, kurz warten." }, { status: 429 });
+  if (rateLimited(ip)) return Response.json({ error: "Too many requests, wait a moment." }, { status: 429 });
 
   let body: Body;
   try {
     body = (await req.json()) as Body;
   } catch {
-    return Response.json({ error: "Ungültige Anfrage" }, { status: 400 });
+    return Response.json({ error: "Invalid request" }, { status: 400 });
   }
 
   try {
     if (body.kind === "game") {
-      const prompt = `Partie: ${body.white} (Weiß) gegen ${body.black} (Schwarz), Ergebnis ${body.result}.
-${body.opening ? `Eröffnung: ${body.opening}.` : ""}
-Der Spieler, dem du hilfst, spielt ${body.userColor ?? "beide Seiten (unbekannt)"}.
-Genauigkeit: Weiß ${body.accuracy.white.toFixed(0)}%, Schwarz ${body.accuracy.black.toFixed(0)}%.
-Alle Züge: ${body.moves}
+      const prompt = `Game: ${body.white} (White) vs ${body.black} (Black), result ${body.result}.
+${body.opening ? `Opening: ${body.opening}.` : ""}
+The player you are helping plays ${body.userColor ?? "both sides (unknown)"}.
+Accuracy: White ${body.accuracy.white.toFixed(0)}%, Black ${body.accuracy.black.toFixed(0)}%.
+All moves: ${body.moves}
 
-Wichtige Momente laut Stockfish:
+Key moments according to Stockfish:
 ${body.moments.map(momentLine).join("\n")}
 
-Aufgabe:
-1. "summary": 3 bis 5 Sätze, wie die Partie verlaufen ist und wo sie entschieden wurde.
-2. "lessons": genau 3 konkrete Lernpunkte für den Spieler, jeweils ein Satz, praktisch formuliert ("Bevor du ... ziehst, prüfe ...").
-3. "moves": zu JEDEM wichtigen Moment ein Eintrag mit "ply", "text" (2 bis 4 Sätze: was der Zug macht und warum er gut oder schlecht ist; bei Fehlern was der bessere Zug erreicht hätte; bei brillanten Zügen warum das Opfer funktioniert) und "tip" (ein Satz, worauf man beim nächsten Mal achten sollte).`;
+Task:
+1. "summary": 3 to 5 sentences on how the game went and where it was decided.
+2. "lessons": exactly 3 concrete takeaways for the player, one sentence each, practical ("Before you play ..., check ...").
+3. "moves": one entry for EVERY key moment with "ply", "text" (2 to 4 sentences: what the move does and why it is good or bad; for mistakes, what the better move would have achieved; for brilliant moves, why the sacrifice works) and "tip" (one sentence on what to watch for next time).`;
       const data = await generateJson(prompt, {
         type: "object",
         properties: {
@@ -93,13 +93,13 @@ Aufgabe:
     }
 
     if (body.kind === "move") {
-      const prompt = `Der Spieler (${body.userColor ?? "unbekannte Farbe"}) möchte einen Zug genau verstehen.
-Bisherige Züge: ${body.moves}
+      const prompt = `The player (${body.userColor ?? "unknown color"}) wants to understand one move in depth.
+Moves so far: ${body.moves}
 ${momentLine(body.moment)}
 
-Erkläre ausführlich, aber verständlich:
-"text": 3 bis 6 Sätze. Was ist die Idee des gespielten Zuges? Was droht in der Stellung? Warum ist er (nicht) der beste? Was ist der Plan hinter dem Engine-Zug?
-"tip": ein Satz als Faustregel für ähnliche Stellungen.`;
+Explain thoroughly but simply:
+"text": 3 to 6 sentences. What is the idea of the played move? What is threatened in the position? Why is it (not) the best? What is the plan behind the engine move?
+"tip": one sentence as a rule of thumb for similar positions.`;
       const data = await generateJson(prompt, {
         type: "object",
         properties: { text: { type: "string" }, tip: { type: "string" } },
@@ -109,12 +109,11 @@ Erkläre ausführlich, aber verständlich:
     }
 
     if (body.kind === "puzzle") {
-      const prompt = `Schachpuzzle. FEN: ${body.fen}. ${body.toMove} ist am Zug.
-Lösung (abwechselnd ${body.toMove} und Gegner): ${body.solution.join(" ")}.
-Themen laut Datenbank: ${body.themes}.
-"text": Erkläre in 2 bis 4 Sätzen, warum die Lösung funktioniert und welches Motiv dahinter steckt.
-"tip": ein Satz, woran man so ein Motiv in Zukunft erkennt.
-${body.lang === "en" ? "WICHTIG: Antworte ausnahmsweise auf Englisch, in einfachem, klarem Englisch." : ""}`;
+      const prompt = `Chess puzzle. FEN: ${body.fen}. ${body.toMove} to move.
+Solution (alternating ${body.toMove} and the opponent): ${body.solution.join(" ")}.
+Themes from the database: ${body.themes}.
+"text": explain in 2 to 4 sentences why the solution works and which motif is behind it.
+"tip": one sentence on how to spot this motif in the future.`;
       const data = await generateJson(prompt, {
         type: "object",
         properties: { text: { type: "string" }, tip: { type: "string" } },
@@ -123,13 +122,13 @@ ${body.lang === "en" ? "WICHTIG: Antworte ausnahmsweise auf Englisch, in einfach
       return Response.json(data);
     }
 
-    return Response.json({ error: "Unbekannte Anfrage" }, { status: 400 });
+    return Response.json({ error: "Unknown request" }, { status: 400 });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     console.error("explain failed:", msg.slice(0, 500));
     const overloaded = /429|503|high demand|RESOURCE_EXHAUSTED|UNAVAILABLE/i.test(msg);
     return Response.json(
-      { error: overloaded ? "Gemini ist gerade ausgelastet. Versuch es gleich nochmal." : "Erklärung fehlgeschlagen." },
+      { error: overloaded ? "Gemini is busy right now. Try again in a moment." : "Explanation failed." },
       { status: overloaded ? 503 : 500 },
     );
   }

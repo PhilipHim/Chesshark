@@ -85,7 +85,7 @@ export function PlayerRow({
         {detail && <p className="truncate text-[13px] text-muted">{detail}</p>}
       </div>
       {lead > 0 && <span className="tabular font-mono text-[14px] text-muted">+{lead}</span>}
-      {active && <span className="h-2.5 w-2.5 rounded-full bg-coral" aria-label="am Zug" />}
+      {active && <span className="h-2.5 w-2.5 rounded-full bg-coral" aria-label="to move" />}
     </div>
   );
 }
@@ -93,17 +93,17 @@ export function PlayerRow({
 export type GameOver = { result: "1-0" | "0-1" | "1/2-1/2"; reason: string } | null;
 
 export function gameOverOf(chess: Chess): GameOver {
-  if (chess.isCheckmate()) return { result: chess.turn() === "w" ? "0-1" : "1-0", reason: "Schachmatt" };
-  if (chess.isStalemate()) return { result: "1/2-1/2", reason: "Patt" };
-  if (chess.isInsufficientMaterial()) return { result: "1/2-1/2", reason: "Zu wenig Material" };
-  if (chess.isThreefoldRepetition()) return { result: "1/2-1/2", reason: "Dreifache Wiederholung" };
-  if (chess.isDraw()) return { result: "1/2-1/2", reason: "50-Züge-Regel" };
+  if (chess.isCheckmate()) return { result: chess.turn() === "w" ? "0-1" : "1-0", reason: "Checkmate" };
+  if (chess.isStalemate()) return { result: "1/2-1/2", reason: "Stalemate" };
+  if (chess.isInsufficientMaterial()) return { result: "1/2-1/2", reason: "Insufficient material" };
+  if (chess.isThreefoldRepetition()) return { result: "1/2-1/2", reason: "Threefold repetition" };
+  if (chess.isDraw()) return { result: "1/2-1/2", reason: "50-move rule" };
   return null;
 }
 
 /** Move list as numbered pairs */
 export function MoveList({ sans, startPly = 0 }: { sans: string[]; startPly?: number }) {
-  if (sans.length === 0) return <p className="text-[14px] text-muted">Noch keine Züge.</p>;
+  if (sans.length === 0) return <p className="text-[14px] text-muted">No moves yet.</p>;
   const rows: { n: number; w?: string; b?: string }[] = [];
   sans.forEach((san, i) => {
     const ply = startPly + i;

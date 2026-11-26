@@ -9,9 +9,9 @@ import { Button, PageHeader, Panel, Section } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
 
 const DEPTH_LABEL: Record<DepthKey, { name: string; detail: string }> = {
-  schnell: { name: "Schnell", detail: "Tiefe 12. Gut für einen ersten Überblick." },
-  normal: { name: "Normal", detail: "Tiefe 16. Der beste Kompromiss." },
-  gruendlich: { name: "Gründlich", detail: "Tiefe 20. Genauer, dauert deutlich länger." },
+  schnell: { name: "Fast", detail: "Depth 12. Good for a first look." },
+  normal: { name: "Normal", detail: "Depth 16. The best balance." },
+  gruendlich: { name: "Deep", detail: "Depth 20. More precise, takes much longer." },
 };
 
 export default function SettingsPage() {
@@ -44,30 +44,30 @@ export default function SettingsPage() {
     const prev = await getSetting("chesscomUser");
     if (prev?.toLowerCase() !== n.toLowerCase()) await setSetting("fetchedArchives", "[]");
     await setSetting("chesscomUser", n);
-    setMsg("Lade Partien...");
+    setMsg("Loading games...");
     try {
       const added = await syncChessCom();
-      setMsg(`Gespeichert. ${added} neue Partien geladen.`);
+      setMsg(`Saved. ${added} new games loaded.`);
     } catch (e) {
       setMsg((e as Error).message);
     }
   };
 
   const stats = [
-    { label: "Partien", value: games },
-    { label: "Analysiert", value: analyses },
-    { label: "Puzzles gelöst", value: solved },
-    { label: "Level geschafft", value: levels },
+    { label: "Games", value: games },
+    { label: "Analysed", value: analyses },
+    { label: "Puzzles solved", value: solved },
+    { label: "Levels passed", value: levels },
   ];
 
   return (
     <div className="max-w-2xl">
-      <PageHeader title="Profil" />
+      <PageHeader title="Profile" />
 
       <Section title="chess.com">
         <Panel className="p-4">
           <label htmlFor="user" className="sr-only">
-            Benutzername
+            Username
           </label>
           <div className="flex gap-2">
             <input
@@ -80,14 +80,14 @@ export default function SettingsPage() {
               className="h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3.5 outline-none ring-1 ring-line focus:ring-2 focus:ring-seal"
             />
             <Button variant="primary" onClick={saveUser}>
-              Speichern
+              Save
             </Button>
           </div>
           {msg && <p className="mt-2 text-[14px] text-muted">{msg}</p>}
         </Panel>
       </Section>
 
-      <Section title="Statistik">
+      <Section title="Stats">
         <Panel className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
           {stats.map((s) => (
             <div key={s.label} className="px-4 py-3.5">
@@ -98,7 +98,7 @@ export default function SettingsPage() {
         </Panel>
       </Section>
 
-      <Section title="Analyse-Tiefe">
+      <Section title="Analysis depth">
         <Panel className="divide-y divide-line overflow-hidden" >
           {(Object.keys(DEPTHS) as DepthKey[]).map((k) => (
             <button
@@ -125,13 +125,13 @@ export default function SettingsPage() {
         variant="ghost"
         className="text-bad"
         onClick={async () => {
-          if (!confirm("Alle Analysen und Erklärungen löschen? Partien und Puzzle-Fortschritt bleiben.")) return;
+          if (!confirm("Delete all analyses and explanations? Games and puzzle progress stay.")) return;
           await db.analyses.clear();
           await db.explanations.clear();
-          setMsg("Analysen gelöscht.");
+          setMsg("Analyses deleted.");
         }}
       >
-        Analysen zurücksetzen
+        Reset analyses
       </Button>
     </div>
   );

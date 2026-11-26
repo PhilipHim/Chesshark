@@ -24,8 +24,8 @@ export function AnalysisView() {
   const analysis = useLiveQuery(() => db.analyses.get(id), [id]);
   const explanation = useLiveQuery(() => db.explanations.get(id), [id]);
 
-  if (game === undefined) return <p className="safe-top text-muted">Lade...</p>;
-  if (!game) return <p className="safe-top">Partie nicht gefunden.</p>;
+  if (game === undefined) return <p className="safe-top text-muted">Loading...</p>;
+  if (!game) return <p className="safe-top">Game not found.</p>;
   return (
     <Analysis
       game={game}
@@ -116,10 +116,10 @@ function Analysis({
     <div className="mt-3 grid grid-cols-4 gap-2">
       {(
         [
-          ["Zum Anfang", 0, IconFirst],
-          ["Zug zurück", ply - 1, IconChevronLeft],
-          ["Nächster Zug", ply + 1, IconChevronRight],
-          ["Zum Ende", total, IconLast],
+          ["First move", 0, IconFirst],
+          ["Previous move", ply - 1, IconChevronLeft],
+          ["Next move", ply + 1, IconChevronRight],
+          ["Last move", total, IconLast],
         ] as const
       ).map(([label, target, Icon]) => (
         <IconButton
@@ -138,9 +138,9 @@ function Analysis({
   return (
     <div>
       <PageHeader
-        title={`${game.white} gegen ${game.black}`}
+        title={`${game.white} vs ${game.black}`}
         subtitle={game.result}
-        back={{ href: "/", label: "Partien" }}
+        back={{ href: "/", label: "Games" }}
       />
       <BoardLayout
         board={
@@ -184,7 +184,7 @@ function Analysis({
               <Panel className="p-5">
                 {progress ? (
                   <>
-                    <p className="text-[17px] font-semibold">Analysiere...</p>
+                    <p className="text-[17px] font-semibold">Analysing...</p>
                     <p className="tabular mb-3 font-mono text-[14px] text-muted">
                       {progress.done}/{progress.total}
                     </p>
@@ -193,7 +193,7 @@ function Analysis({
                 ) : (
                   <>
                     <Button variant="primary" size="lg" onClick={run} className="w-full">
-                      Partie analysieren
+                      Analyse game
                     </Button>
                   </>
                 )}
@@ -237,10 +237,10 @@ function Analysis({
                 <EvalGraph start={analysis.startEval} moves={analysis.moves} ply={ply} onSelect={go} />
 
                 <Link
-                  href={`/brett?fen=${encodeURIComponent(fen)}`}
+                  href={`/play?fen=${encodeURIComponent(fen)}`}
                   className="flex h-11 items-center justify-center rounded-xl bg-surface text-[15px] font-semibold hover:bg-surface-2"
                 >
-                  Stellung ausprobieren
+                  Try this position
                 </Link>
               </>
             )}
@@ -292,7 +292,7 @@ function Report({
           <p className="truncate text-[13px] text-muted">{game.white}</p>
           <p className="tabular font-mono text-[28px] font-semibold">{analysis.accuracy.w.toFixed(1)}</p>
         </div>
-        <p className="pb-2.5 text-[13px] text-muted">Genauigkeit</p>
+        <p className="pb-2.5 text-[13px] text-muted">Accuracy</p>
         <div className="min-w-0">
           <p className="truncate text-[13px] text-muted">{game.black}</p>
           <p className="tabular font-mono text-[28px] font-semibold">{analysis.accuracy.b.toFixed(1)}</p>
@@ -319,10 +319,10 @@ function Report({
         {summary ? (
           <p className="text-[15px] leading-relaxed">{summary}</p>
         ) : explaining ? (
-          <p className="animate-pulse text-[15px] text-muted">Fazit wird geschrieben...</p>
+          <p className="animate-pulse text-[15px] text-muted">Writing summary...</p>
         ) : (
           <Button variant="primary" onClick={onExplain} className="w-full">
-            <IconSpark size={18} /> Fazit schreiben
+            <IconSpark size={18} /> Write summary
           </Button>
         )}
       </div>
@@ -331,16 +331,16 @@ function Report({
 }
 
 const VERDICT: Record<MoveClass, string> = {
-  brilliant: "ist brillant",
-  great: "ist ein großartiger Zug",
-  best: "ist der beste Zug",
-  excellent: "ist exzellent",
-  good: "ist gut",
-  inaccuracy: "ist eine Ungenauigkeit",
-  mistake: "ist ein Fehler",
-  miss: "verpasst eine Chance",
-  blunder: "ist ein Patzer",
-  forced: "ist erzwungen",
+  brilliant: "is brilliant",
+  great: "is a great move",
+  best: "is best",
+  excellent: "is excellent",
+  good: "is good",
+  inaccuracy: "is an inaccuracy",
+  mistake: "is a mistake",
+  miss: "misses a chance",
+  blunder: "is a blunder",
+  forced: "is forced",
 };
 
 function MoveCard({
@@ -370,7 +370,7 @@ function MoveCard({
         <p className="mt-3 flex items-center gap-2 text-[15px]">
           <ClassIcon cls="best" size={18} />
           <span>
-            Besser war <span className="font-mono font-semibold">{move.bestSan}</span>
+            Best was <span className="font-mono font-semibold">{move.bestSan}</span>
           </span>
         </p>
       )}
@@ -378,10 +378,10 @@ function MoveCard({
       {text ? (
         <p className="mt-3 border-t border-line pt-3 text-[15px] leading-relaxed">{text.text}</p>
       ) : loading ? (
-        <p className="mt-3 animate-pulse text-[15px] text-muted">Wird erklärt...</p>
+        <p className="mt-3 animate-pulse text-[15px] text-muted">Explaining...</p>
       ) : (
         <button onClick={onExplain} className="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-muted hover:text-ink">
-          <IconSpark size={16} /> Warum?
+          <IconSpark size={16} /> Why?
         </button>
       )}
     </Panel>

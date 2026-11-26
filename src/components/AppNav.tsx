@@ -1,21 +1,24 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconBoard, IconBook, IconGames, IconPerson, IconPuzzle } from "./icons";
 
 const TABS = [
-  { href: "/", label: "Partien", Icon: IconGames, match: (p: string) => p === "/" || p.startsWith("/partie") },
+  { href: "/", label: "Games", Icon: IconGames, match: (p: string) => p === "/" || p.startsWith("/game") },
   { href: "/puzzles", label: "Puzzles", Icon: IconPuzzle, match: (p: string) => p.startsWith("/puzzles") },
-  { href: "/lernen", label: "Lernen", Icon: IconBook, match: (p: string) => p.startsWith("/lernen") },
-  { href: "/brett", label: "Spielen", Icon: IconBoard, match: (p: string) => p.startsWith("/brett") },
-  { href: "/einstellungen", label: "Profil", Icon: IconPerson, match: (p: string) => p.startsWith("/einstellungen") },
+  { href: "/learn", label: "Learn", Icon: IconBook, match: (p: string) => p.startsWith("/learn") },
+  { href: "/play", label: "Play", Icon: IconBoard, match: (p: string) => p.startsWith("/play") },
+  { href: "/profile", label: "Profile", Icon: IconPerson, match: (p: string) => p.startsWith("/profile") },
 ];
 
 function Logo({ compact }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 px-2" aria-label="Chesser">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-coral text-[22px] leading-none text-white">♞</span>
+      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-coral">
+        <Image src="/shark.png" alt="" width={26} height={22} priority />
+      </span>
       {!compact && <span className="text-[19px] font-bold tracking-tight">Chesser</span>}
     </Link>
   );

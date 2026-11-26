@@ -6,7 +6,7 @@ export function generateStaticParams() {
   return courses.map((c) => ({ slug: c.slug }));
 }
 
-export default async function CoursePage({ params }: PageProps<"/lernen/eroeffnung/[slug]">) {
+export default async function CoursePage({ params }: PageProps<"/learn/opening/[slug]">) {
   const { slug } = await params;
   const course = courseBySlug(slug);
   if (!course) notFound();

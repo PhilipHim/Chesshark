@@ -37,13 +37,13 @@ export function CourseView({ slug }: { slug: string }) {
     <div className="max-w-4xl">
       <PageHeader
         title={course.name}
-        subtitle={course.side === "w" ? "Weiß" : "Schwarz"}
-        back={{ href: "/lernen", label: "Lernen" }}
+        subtitle={course.side === "w" ? "White" : "Black"}
+        back={{ href: "/learn", label: "Learn" }}
       />
 
       <div className="grid gap-x-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <Section title="Varianten">
+          <Section title="Lines">
             <Panel className="divide-y divide-line overflow-hidden">
               {course.lines.map((line) => {
                 const trap = line.kind === "trap";
@@ -68,7 +68,7 @@ export function CourseView({ slug }: { slug: string }) {
                         <p className="font-semibold">{line.name}</p>
                         <div className="mt-3 flex gap-2">
                           <Button size="sm" onClick={() => setActive({ line, mode: "view", key: Date.now() })}>
-                            Ansehen
+                            Watch
                           </Button>
                           {!trap && (
                             <Button
@@ -76,7 +76,7 @@ export function CourseView({ slug }: { slug: string }) {
                               variant="primary"
                               onClick={() => setActive({ line, mode: "train", key: Date.now() })}
                             >
-                              Üben
+                              Practice
                             </Button>
                           )}
                         </div>
@@ -90,7 +90,7 @@ export function CourseView({ slug }: { slug: string }) {
         </div>
 
         <div className="lg:pt-1">
-          <Section title="Ideen">
+          <Section title="Ideas">
             <Panel className="p-4">
               <ol className="space-y-3 text-[15px] leading-snug">
                 {course.plans.map((p, i) => (
@@ -104,7 +104,7 @@ export function CourseView({ slug }: { slug: string }) {
           </Section>
           <Panel>
             <Toggle
-              label="Meine Eröffnung"
+              label="My opening"
               checked={!!mine?.includes(course.slug)}
               onChange={(v) => toggleMine(course.slug, v)}
             />
@@ -186,7 +186,7 @@ function LinePlayer({
       return true;
     }
     setMistakes((n) => n + 1);
-    setWrong(`${m.san} passt hier nicht.`);
+    setWrong(`${m.san} is not the move here.`);
     return false;
   };
 
@@ -194,7 +194,7 @@ function LinePlayer({
     <div>
       <PageHeader
         title={line.name}
-        subtitle={mode === "train" ? "Üben" : undefined}
+        subtitle={mode === "train" ? "Practice" : undefined}
         back={{ onClick: onBack, label: course.name }}
       />
       <BoardLayout
@@ -223,7 +223,7 @@ function LinePlayer({
 
             <Panel className="min-h-36 p-4 text-[15px] leading-relaxed">
               {mode === "train" && !finished && learnerTurn(idx) && (
-                <p className="mb-2 font-semibold">Du bist am Zug.</p>
+                <p className="mb-2 font-semibold">Your move.</p>
               )}
               {wrong && <p className="mb-2 text-bad">{wrong}</p>}
               {step ? (
@@ -235,21 +235,21 @@ function LinePlayer({
                   {step.note && <p className="mt-1.5">{step.note}</p>}
                 </>
               ) : (
-                <p className="text-muted">{mode === "train" ? "" : "Tippe auf Weiter."}</p>
+                <p className="text-muted">{mode === "train" ? "" : "Tap Next."}</p>
               )}
               {finished && mode === "train" && (
                 <p className="mt-3 border-t border-line pt-3 font-semibold">
-                  {mistakes === 0 ? "Perfekt, ohne Fehler." : `Geschafft mit ${mistakes} Fehler${mistakes === 1 ? "" : "n"}.`}
+                  {mistakes === 0 ? "Perfect, no mistakes." : `Done with ${mistakes} mistake${mistakes === 1 ? "" : "s"}.`}
                 </p>
               )}
             </Panel>
 
             {mode === "view" ? (
               <div className="flex gap-2">
-                <IconButton label="Zum Anfang" onClick={() => setIdx(0)} disabled={idx === 0}>
+                <IconButton label="First move" onClick={() => setIdx(0)} disabled={idx === 0}>
                   <IconFirst />
                 </IconButton>
-                <IconButton label="Zug zurück" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
+                <IconButton label="Previous move" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
                   <IconChevronLeft />
                 </IconButton>
                 <Button
@@ -258,12 +258,12 @@ function LinePlayer({
                   onClick={() => setIdx(Math.min(line.steps.length, idx + 1))}
                   disabled={finished}
                 >
-                  Weiter <IconChevronRight size={18} />
+                  Next <IconChevronRight size={18} />
                 </Button>
               </div>
             ) : finished ? (
               <Button className="w-full" onClick={onRestart}>
-                Nochmal üben
+                Practice again
               </Button>
             ) : (
               <Button
@@ -275,7 +275,7 @@ function LinePlayer({
                   }
                 }}
               >
-                Zug zeigen
+                Show move
               </Button>
             )}
           </div>

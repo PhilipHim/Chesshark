@@ -50,7 +50,7 @@ class StockfishEngine {
         else if (line === "uciok") this.worker!.postMessage("isready");
         else if (line === "readyok") resolve();
       };
-      this.worker.onerror = (e) => reject(new Error(e.message || "Engine konnte nicht starten"));
+      this.worker.onerror = (e) => reject(new Error(e.message || "Engine failed to start"));
       this.worker.postMessage("uci");
     });
     return this.ready;

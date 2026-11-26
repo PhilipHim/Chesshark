@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Chesser",
-  description: "Deine Schachpartien analysieren, Puzzles lösen und Eröffnungen lernen.",
+  description: "Analyse your chess games, solve puzzles and learn openings.",
   appleWebApp: { capable: true, title: "Chesser", statusBarStyle: "black-translucent" },
   icons: { apple: "/icon-180.png", icon: "/icon-192.png" },
 };
@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${figtree.variable} ${geistMono.variable} h-full`}>
+    <html lang="en" className={`${figtree.variable} ${geistMono.variable} h-full`}>
       <body className="min-h-full font-sans text-[16px]">
         <AppNav />
         <main className="min-h-dvh px-4 pb-28 md:pb-12 md:pl-[calc(5rem+2rem)] md:pr-8 lg:pl-[calc(15rem+3rem)] lg:pr-12">

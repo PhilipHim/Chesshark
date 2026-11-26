@@ -57,8 +57,8 @@ function toRecord(g: ChessComGame, user: string): GameRecord | null {
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { cache: "no-store" });
-  if (res.status === 404) throw new Error("Benutzer bei chess.com nicht gefunden");
-  if (!res.ok) throw new Error(`chess.com antwortet mit Fehler ${res.status}`);
+  if (res.status === 404) throw new Error("User not found on chess.com");
+  if (!res.ok) throw new Error(`chess.com returned error ${res.status}`);
   return res.json() as Promise<T>;
 }
 
@@ -97,13 +97,13 @@ export async function importPgn(pgn: string): Promise<string> {
   try {
     chess.loadPgn(pgn.trim());
   } catch {
-    throw new Error("Das sieht nicht nach einer gültigen Partie (PGN) aus.");
+    throw new Error("That does not look like a valid game (PGN).");
   }
-  if (chess.history().length === 0) throw new Error("Die Partie enthält keine Züge.");
+  if (chess.history().length === 0) throw new Error("The game has no moves.");
   const h = chess.getHeaders();
   const user = ((await getSetting("chesscomUser")) ?? "").toLowerCase();
-  const white = h.White ?? "Weiß";
-  const black = h.Black ?? "Schwarz";
+  const white = h.White ?? "White";
+  const black = h.Black ?? "Black";
   const userColor = user && white.toLowerCase() === user ? "w" : user && black.toLowerCase() === user ? "b" : null;
   const link = h.Link ?? h.Site;
   const fromCc = link?.includes("chess.com/game") ? link.split("/").pop() : undefined;

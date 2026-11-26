@@ -11,38 +11,25 @@ import { uciToSanLine } from "@/lib/analyze";
 export type PuzzleResult = "solved" | "failed";
 
 const TEXT = {
-  de: {
-    toMove: (w: boolean) => `${w ? "Weiß" : "Schwarz"} am Zug`,
-    find: "Finde den besten Zug.",
-    wrong: "Nicht der richtige Zug. Versuch es nochmal.",
-    solved: "Richtig gelöst.",
-    solvedLate: "Gelöst, aber mit Fehler.",
-    shown: "Lösung",
-    hint: "Tipp",
-    show: "Lösung zeigen",
-  },
-  en: {
-    toMove: (w: boolean) => `${w ? "White" : "Black"} to move`,
-    find: "Find the best move.",
-    wrong: "Not the right move. Try again.",
-    solved: "Correct.",
-    solvedLate: "Solved, but not on the first try.",
-    shown: "Solution",
-    hint: "Hint",
-    show: "Show solution",
-  },
+  toMove: (w: boolean) => `${w ? "White" : "Black"} to move`,
+  find: "Find the best move.",
+  wrong: "Not the right move. Try again.",
+  solved: "Correct.",
+  solvedLate: "Solved, but not on the first try.",
+  shown: "Solution",
+  hint: "Hint",
+  show: "Show solution",
 };
 
 type Props = {
   puzzle: Puzzle;
   onFinish: (result: PuzzleResult) => void;
-  lang?: "de" | "en";
   header?: ReactNode;
   footer?: ReactNode;
 };
 
-export function PuzzleSolver({ puzzle, onFinish, lang = "de", header, footer }: Props) {
-  const t = TEXT[lang];
+export function PuzzleSolver({ puzzle, onFinish, header, footer }: Props) {
+  const t = TEXT;
   const solverColor = puzzle.fen.split(" ")[1] as "w" | "b";
   const [fen, setFen] = useState(puzzle.fen);
   const [step, setStep] = useState(0);
@@ -181,7 +168,7 @@ export function PuzzleSolver({ puzzle, onFinish, lang = "de", header, footer }: 
               <div className="flex items-start gap-3">
                 <span
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                    hadMistake ? "bg-seal" : "bg-good"
+                    hadMistake ? "bg-seal" : "bg-coral"
                   } text-white`}
                 >
                   <IconCheck size={16} strokeWidth={2.5} />

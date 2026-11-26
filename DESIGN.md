@@ -13,7 +13,7 @@ Brief: A private chess trainer for one player. It analyses chess.com games, trai
 | Ink | `#F4F8FB` | Primary text |
 | Muted | `#9DB8CF` | Secondary text |
 | Coral | `#FF6B35` sunset orange | Primary action, active tab, engine arrows. Rare. |
-| Good | `#3FBF8F` | Correct answers only |
+| Good | `#FF6B35` (same as accent) | Correct answers |
 
 Board: light `#E6EFF6`, dark `#539CC5`. Last move: solid yellow `#F4E88E` / `#D6C766`. Move classifications use the chess.com colors and round icons (`ClassIcon`). Text is kept to the minimum: names, numbers, one action.
 

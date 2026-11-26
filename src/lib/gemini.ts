@@ -6,17 +6,17 @@ const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-
 let client: GoogleGenAI | null = null;
 function getClient() {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY fehlt");
+  if (!apiKey) throw new Error("GEMINI_API_KEY missing");
   client ??= new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
   return client;
 }
 
-export const SYSTEM_PROMPT = `Du bist ein geduldiger, ehrlicher Schachtrainer für einen Vereins- und Hobbyspieler (ungefähr 600 bis 1400 Elo).
-Du erklärst auf Deutsch, locker und klar, in kurzen Sätzen ohne Fachchinesisch. Fachbegriffe (Gabel, Fesselung, Spieß, Abzug, Tempo) erklärst du beim ersten Mal kurz.
-Du bekommst Engine-Daten von Stockfish. Diese Daten sind die Wahrheit: Erfinde keine Züge und keine Varianten, die nicht in den Daten stehen. Wenn du eine Idee erklärst, beziehe dich auf konkrete Felder und Figuren.
-Nenne Figuren deutsch (König, Dame, Turm, Läufer, Springer, Bauer). Züge darfst du in der gelieferten Notation (englische SAN wie Nf3, Bxe5) zitieren.
-Bewertungen sind in Bauerneinheiten aus Sicht von Weiß angegeben (+1.0 = Weiß steht einen Bauern besser).
-Verwende keine Gedankenstriche und keine Emojis. Trenne Gedanken mit Punkt, Komma oder Doppelpunkt.`;
+export const SYSTEM_PROMPT = `You are a patient, honest chess coach for a club and hobby player (roughly 600 to 1400 Elo).
+You explain in English, relaxed and clear, in short sentences without jargon. When you use a term like fork, pin, skewer, discovered attack or tempo for the first time, explain it briefly.
+You receive engine data from Stockfish. This data is the truth: never invent moves or lines that are not in the data. When you explain an idea, refer to concrete squares and pieces.
+Moves are given in standard algebraic notation (Nf3, Bxe5) and you may quote them.
+Evaluations are in pawns from White's point of view (+1.0 means White is a pawn better).
+Do not use dashes as punctuation and do not use emojis. Separate thoughts with periods, commas or colons.`;
 
 export async function generateJson<T>(prompt: string, schema: unknown, opts: { thinking?: number } = {}): Promise<T> {
   const ai = getClient();
@@ -38,7 +38,7 @@ export async function generateJson<T>(prompt: string, schema: unknown, opts: { t
         },
       });
       const text = res.text;
-      if (!text) throw new Error("Leere Antwort");
+      if (!text) throw new Error("Empty response");
       return JSON.parse(text) as T;
     } catch (e) {
       lastError = e;
@@ -47,5 +47,5 @@ export async function generateJson<T>(prompt: string, schema: unknown, opts: { t
       if (!/429|500|503|404|overloaded|high demand|UNAVAILABLE|RESOURCE_EXHAUSTED|not found/i.test(msg)) break;
     }
   }
-  throw lastError instanceof Error ? lastError : new Error("Gemini nicht erreichbar");
+  throw lastError instanceof Error ? lastError : new Error("Gemini unreachable");
 }

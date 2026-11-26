@@ -19,7 +19,7 @@ export function moveLabel(ply: number): string {
   return ply % 2 === 1 ? `${n}.` : `${n}...`;
 }
 
-const colorName = (c: "w" | "b") => (c === "w" ? "Weiß" : "Schwarz");
+const colorName = (c: "w" | "b") => (c === "w" ? "White" : "Black");
 
 function toMoment(m: MoveAnalysis, prevEval: number) {
   return {
@@ -63,7 +63,7 @@ async function post<T>(body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error ?? "Erklärung fehlgeschlagen");
+  if (!res.ok) throw new Error(data.error ?? "Explanation failed");
   return data as T;
 }
 
@@ -115,14 +115,12 @@ export async function explainPuzzle(
   fen: string,
   solutionSan: string[],
   themes: string,
-  lang: "de" | "en" = "de",
 ): Promise<MoveExplanation> {
   return post<MoveExplanation>({
     kind: "puzzle",
     fen,
-    toMove: fen.split(" ")[1] === "w" ? "Weiß" : "Schwarz",
+    toMove: fen.split(" ")[1] === "w" ? "White" : "Black",
     solution: solutionSan,
     themes,
-    lang,
   });
 }

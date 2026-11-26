@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      { source: "/lernen/eroeffnung/:slug", destination: "/learn/opening/:slug", permanent: true },
+      { source: "/lernen/lektion/:slug", destination: "/learn/lesson/:slug", permanent: true },
+      { source: "/lernen", destination: "/learn", permanent: true },
+      { source: "/brett", destination: "/play", permanent: true },
+      { source: "/einstellungen", destination: "/profile", permanent: true },
+      { source: "/partie", destination: "/game", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

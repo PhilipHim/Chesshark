@@ -13,16 +13,16 @@ export type MoveClass =
   | "forced";
 
 export const CLASS_INFO: Record<MoveClass, { label: string; color: string }> = {
-  brilliant: { label: "Brillant", color: "#26c2a3" },
-  great: { label: "Großartig", color: "#749bbf" },
-  best: { label: "Bester Zug", color: "#81b64c" },
-  excellent: { label: "Exzellent", color: "#96bc4b" },
-  good: { label: "Gut", color: "#96af8b" },
-  inaccuracy: { label: "Ungenauigkeit", color: "#f7c045" },
-  mistake: { label: "Fehler", color: "#ffa459" },
-  miss: { label: "Verpasst", color: "#ff7769" },
-  blunder: { label: "Patzer", color: "#fa412d" },
-  forced: { label: "Erzwungen", color: "#97a5b0" },
+  brilliant: { label: "Brilliant", color: "#26c2a3" },
+  great: { label: "Great", color: "#749bbf" },
+  best: { label: "Best", color: "#81b64c" },
+  excellent: { label: "Excellent", color: "#96bc4b" },
+  good: { label: "Good", color: "#96af8b" },
+  inaccuracy: { label: "Inaccuracy", color: "#f7c045" },
+  mistake: { label: "Mistake", color: "#ffa459" },
+  miss: { label: "Miss", color: "#ff7769" },
+  blunder: { label: "Blunder", color: "#fa412d" },
+  forced: { label: "Forced", color: "#97a5b0" },
 };
 
 export const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };

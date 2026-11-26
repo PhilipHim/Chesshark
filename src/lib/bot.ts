@@ -18,14 +18,14 @@ export type BotLevel = {
 };
 
 export const BOT_LEVELS: BotLevel[] = [
-  { level: 1, name: "Neuling", about: "Kennt die Regeln und lässt oft Figuren stehen.", depth: 2, movetime: 150, multiPv: 6, temperature: 320, blunder: 0.3 },
-  { level: 2, name: "Einsteiger", about: "Nimmt freie Figuren, übersieht aber Drohungen.", depth: 4, movetime: 250, multiPv: 5, temperature: 200, blunder: 0.16 },
-  { level: 3, name: "Hobbyspieler", about: "Spielt vernünftig und macht regelmäßig Fehler.", depth: 6, movetime: 350, multiPv: 5, temperature: 120, blunder: 0.08 },
-  { level: 4, name: "Clubspieler", about: "Sieht einfache Taktik und bestraft grobe Patzer.", depth: 8, movetime: 500, multiPv: 4, temperature: 70, blunder: 0.04 },
-  { level: 5, name: "Fortgeschritten", about: "Solide in allen Phasen, kleine Ungenauigkeiten.", depth: 10, movetime: 700, multiPv: 4, temperature: 40, blunder: 0.015 },
-  { level: 6, name: "Stark", about: "Rechnet sauber und lässt kaum etwas aus.", depth: 12, movetime: 900, multiPv: 3, temperature: 18, blunder: 0 },
-  { level: 7, name: "Experte", about: "Spielt fast immer einen der besten Züge.", depth: 15, movetime: 1200, multiPv: 2, temperature: 6, blunder: 0 },
-  { level: 8, name: "Stockfish", about: "Volle Stärke. Viel Glück.", depth: 22, movetime: 2000, multiPv: 1, temperature: 0, blunder: 0 },
+  { level: 1, name: "Newcomer", about: "Knows the rules and often hangs pieces.", depth: 2, movetime: 150, multiPv: 6, temperature: 320, blunder: 0.3 },
+  { level: 2, name: "Beginner", about: "Takes free pieces but misses threats.", depth: 4, movetime: 250, multiPv: 5, temperature: 200, blunder: 0.16 },
+  { level: 3, name: "Casual", about: "Plays sensibly and makes regular mistakes.", depth: 6, movetime: 350, multiPv: 5, temperature: 120, blunder: 0.08 },
+  { level: 4, name: "Club player", about: "Sees simple tactics and punishes blunders.", depth: 8, movetime: 500, multiPv: 4, temperature: 70, blunder: 0.04 },
+  { level: 5, name: "Advanced", about: "Solid in every phase, small inaccuracies.", depth: 10, movetime: 700, multiPv: 4, temperature: 40, blunder: 0.015 },
+  { level: 6, name: "Strong", about: "Calculates cleanly and rarely misses anything.", depth: 12, movetime: 900, multiPv: 3, temperature: 18, blunder: 0 },
+  { level: 7, name: "Expert", about: "Almost always plays one of the best moves.", depth: 15, movetime: 1200, multiPv: 2, temperature: 6, blunder: 0 },
+  { level: 8, name: "Stockfish", about: "Full strength. Good luck.", depth: 22, movetime: 2000, multiPv: 1, temperature: 0, blunder: 0 },
 ];
 
 /** Chooses the bot's move for the given position. Returns UCI. */

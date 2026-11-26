@@ -46,13 +46,13 @@ export function PlayView() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Spielen" />
+      <PageHeader title="Play" />
 
       <div className="mb-6 grid grid-cols-2 gap-3">
         {(
           [
-            { id: "bot", title: "Gegen Bot", Icon: IconCpu },
-            { id: "free", title: "Freies Brett", Icon: IconBoard },
+            { id: "bot", title: "Vs bot", Icon: IconCpu },
+            { id: "free", title: "Free board", Icon: IconBoard },
           ] as const
         ).map(({ id, title, Icon }) => (
           <button
@@ -71,19 +71,19 @@ export function PlayView() {
 
       {tab === "bot" ? (
         <>
-          <Section title="Stärke">
+          <Section title="Strength">
             <Panel className="p-4">
               <div className="flex items-baseline justify-between">
                 <p className="text-[20px] font-bold">{bot.name}</p>
-                <p className="tabular font-mono text-[14px] text-muted">Stufe {bot.level}/8</p>
+                <p className="tabular font-mono text-[14px] text-muted">Level {bot.level}/8</p>
               </div>
-              <div className="mt-4 grid grid-cols-8 gap-1.5" role="radiogroup" aria-label="Stärke">
+              <div className="mt-4 grid grid-cols-8 gap-1.5" role="radiogroup" aria-label="Strength">
                 {BOT_LEVELS.map((b) => (
                   <button
                     key={b.level}
                     role="radio"
                     aria-checked={b.level === bot.level}
-                    aria-label={`Stufe ${b.level}: ${b.name}`}
+                    aria-label={`Level ${b.level}: ${b.name}`}
                     onClick={() => setPref("botLevel", b.level)}
                     className={`tabular h-11 rounded-lg font-mono text-[15px] font-semibold transition-colors ${
                       b.level === bot.level
@@ -100,23 +100,23 @@ export function PlayView() {
             </Panel>
           </Section>
 
-          <Section title="Deine Farbe">
+          <Section title="Your color">
             <Segmented
               value={prefs.botColor}
               onChange={(v) => setPref("botColor", v)}
               options={[
-                { value: "w", label: "Weiß" },
-                { value: "random", label: "Zufall" },
-                { value: "b", label: "Schwarz" },
+                { value: "w", label: "White" },
+                { value: "random", label: "Random" },
+                { value: "b", label: "Black" },
               ]}
             />
           </Section>
 
-          <Section title="Optionen">
+          <Section title="Options">
             <Panel className="divide-y divide-line">
-              <Toggle label="Tipps erlauben" checked={prefs.allowHints} onChange={(v) => setPref("allowHints", v)} />
+              <Toggle label="Allow hints" checked={prefs.allowHints} onChange={(v) => setPref("allowHints", v)} />
               <Toggle
-                label="Zurücknehmen erlauben"
+                label="Allow takebacks"
                 checked={prefs.allowTakeback}
                 onChange={(v) => setPref("allowTakeback", v)}
               />
@@ -124,17 +124,17 @@ export function PlayView() {
           </Section>
         </>
       ) : (
-        <Section title="Anzeige">
+        <Section title="Display">
           <Panel className="divide-y divide-line">
             <Toggle label="Bewertungsbalken" checked={prefs.showEval} onChange={(v) => setPref("showEval", v)} />
-            <Toggle label="Besten Zug als Pfeil" checked={prefs.showArrow} onChange={(v) => setPref("showArrow", v)} />
-            <Toggle label="Engine-Varianten" checked={prefs.showLines} onChange={(v) => setPref("showLines", v)} />
+            <Toggle label="Best move arrow" checked={prefs.showArrow} onChange={(v) => setPref("showArrow", v)} />
+            <Toggle label="Engine lines" checked={prefs.showLines} onChange={(v) => setPref("showLines", v)} />
           </Panel>
         </Section>
       )}
 
       <Button variant="primary" size="lg" className="w-full sm:w-auto sm:min-w-60" onClick={() => start(tab)}>
-        {tab === "bot" ? "Partie starten" : "Brett öffnen"}
+        {tab === "bot" ? "Start game" : "Open board"}
       </Button>
     </div>
   );

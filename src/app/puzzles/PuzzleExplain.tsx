@@ -17,7 +17,7 @@ export function PuzzleExplain({ puzzle }: { puzzle: Puzzle }) {
     setLoading(true);
     setError(null);
     try {
-      setWhy(await explainPuzzle(puzzle.fen, uciToSanLine(puzzle.fen, puzzle.moves, 12), puzzle.themes, "en"));
+      setWhy(await explainPuzzle(puzzle.fen, uciToSanLine(puzzle.fen, puzzle.moves, 12), puzzle.themes));
     } catch {
       setError("The explanation could not be loaded. Try again in a moment.");
     } finally {
