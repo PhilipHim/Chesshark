@@ -108,8 +108,8 @@ export function BotGame({
     const user = (await getSetting("chesscomUser")) || "You";
     const pgnGame = new Chess();
     for (const p of plies) pgnGame.move(p.san);
-    const botName = `Chesser Bot level ${bot.level}`;
-    pgnGame.setHeader("Event", "Chesser vs bot");
+    const botName = `Chesshark Bot level ${bot.level}`;
+    pgnGame.setHeader("Event", "Chesshark vs bot");
     pgnGame.setHeader("White", userColor === "w" ? user : botName);
     pgnGame.setHeader("Black", userColor === "b" ? user : botName);
     pgnGame.setHeader("Date", new Date().toISOString().slice(0, 10).replace(/-/g, "."));

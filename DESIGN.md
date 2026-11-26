@@ -1,4 +1,4 @@
-# Chesser Design
+# Chesshark Design
 
 Brief: A private chess trainer for one player. It analyses chess.com games, trains puzzles by theme and teaches openings.
 

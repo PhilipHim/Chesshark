@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Chesser",
-    short_name: "Chesser",
+    name: "Chesshark",
+    short_name: "Chesshark",
     description: "Analyse your chess games, solve puzzles, learn openings",
     start_url: "/",
     display: "standalone",

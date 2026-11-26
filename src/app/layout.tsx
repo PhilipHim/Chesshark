@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chesser",
+  title: "Chesshark",
   description: "Analyse your chess games, solve puzzles and learn openings.",
-  appleWebApp: { capable: true, title: "Chesser", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Chesshark", statusBarStyle: "black-translucent" },
   icons: { apple: "/icon-180.png", icon: "/icon-192.png" },
 };
 

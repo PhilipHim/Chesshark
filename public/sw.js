@@ -1,6 +1,6 @@
 // Offline support. Pages are network-first so deploys show up right away;
 // hashed build files, the engine and puzzle data are cache-first.
-const VERSION = "chesser-v2";
+const VERSION = "chesshark-v1";
 const PRECACHE = [
   "/",
   "/play",

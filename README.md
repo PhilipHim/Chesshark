@@ -1,4 +1,4 @@
-# Chesser
+# Chesshark
 
 Schachpartien von chess.com kostenlos analysieren, Puzzles lösen und Eröffnungen lernen. Läuft als Web-App im Browser und lässt sich auf dem iPhone über „Zum Home-Bildschirm“ wie eine App installieren.
 
