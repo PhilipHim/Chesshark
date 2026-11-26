@@ -167,7 +167,7 @@ export function PuzzleSolver({ puzzle, onFinish, lang = "de", header, footer }: 
               <div className="flex items-center gap-3">
                 <span
                   className={`h-4 w-4 shrink-0 rounded-full ${
-                    solverColor === "w" ? "bg-[#f2f5f8]" : "border border-muted/50 bg-[#0b1b2e]"
+                    solverColor === "w" ? "bg-[#f2f5f8]" : "border border-muted/50 bg-[#173f68]"
                   }`}
                 />
                 <div>

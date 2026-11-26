@@ -12,17 +12,17 @@ export type MoveClass =
   | "blunder"
   | "forced";
 
-export const CLASS_INFO: Record<MoveClass, { label: string; symbol: string; color: string }> = {
-  brilliant: { label: "Brillant", symbol: "!!", color: "#1baca6" },
-  great: { label: "Großartig", symbol: "!", color: "#5c8bb0" },
-  best: { label: "Bester Zug", symbol: "★", color: "#81b64c" },
-  excellent: { label: "Exzellent", symbol: "✓", color: "#81b64c" },
-  good: { label: "Gut", symbol: "+", color: "#95b776" },
-  inaccuracy: { label: "Ungenauigkeit", symbol: "?!", color: "#f7c631" },
-  mistake: { label: "Fehler", symbol: "?", color: "#ffa459" },
-  miss: { label: "Verpasst", symbol: "✗", color: "#ff7769" },
-  blunder: { label: "Patzer", symbol: "??", color: "#fa412d" },
-  forced: { label: "Erzwungen", symbol: "→", color: "#97a5b0" },
+export const CLASS_INFO: Record<MoveClass, { label: string; color: string }> = {
+  brilliant: { label: "Brillant", color: "#26c2a3" },
+  great: { label: "Großartig", color: "#749bbf" },
+  best: { label: "Bester Zug", color: "#81b64c" },
+  excellent: { label: "Exzellent", color: "#96bc4b" },
+  good: { label: "Gut", color: "#96af8b" },
+  inaccuracy: { label: "Ungenauigkeit", color: "#f7c045" },
+  mistake: { label: "Fehler", color: "#ffa459" },
+  miss: { label: "Verpasst", color: "#ff7769" },
+  blunder: { label: "Patzer", color: "#fa412d" },
+  forced: { label: "Erzwungen", color: "#97a5b0" },
 };
 
 export const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };

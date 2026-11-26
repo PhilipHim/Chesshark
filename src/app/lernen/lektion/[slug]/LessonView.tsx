@@ -70,7 +70,7 @@ export function LessonView({ slug }: { slug: string }) {
     <div className="max-w-2xl">
       <PageHeader
         title={lesson.title}
-        subtitle={`${lesson.phase === "mittelspiel" ? "Mittelspiel" : "Endspiel"}. ${lesson.tagline}`}
+        subtitle={lesson.phase === "mittelspiel" ? "Mittelspiel" : "Endspiel"}
         back={{ href: "/lernen", label: "Lernen" }}
       />
       <div className="space-y-6">

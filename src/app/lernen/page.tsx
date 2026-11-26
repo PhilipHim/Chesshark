@@ -7,19 +7,8 @@ import { courses, lessons } from "@/content";
 import type { Course } from "@/content/types";
 import { db } from "@/lib/db";
 import { useMyOpenings } from "@/lib/myOpenings";
-import { Button, PageHeader, Panel, Section, Toggle } from "@/components/ui";
-import { IconCheck, IconChevronRight } from "@/components/icons";
-
-function SideMark({ side }: { side: "w" | "b" }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-      <span
-        className={`h-2.5 w-2.5 rounded-full ${side === "w" ? "bg-[#e9eef3]" : "bg-[#0b1b2e] ring-1 ring-muted/60"}`}
-      />
-      {side === "w" ? "Weiß" : "Schwarz"}
-    </span>
-  );
-}
+import { PageHeader, Panel, Section, Toggle } from "@/components/ui";
+import { IconCheck, IconChevronRight, IconPlus } from "@/components/icons";
 
 export default function LearnPage() {
   const done = useLiveQuery(
@@ -39,21 +28,19 @@ export default function LearnPage() {
       <Link
         key={c.slug}
         href={`/lernen/eroeffnung/${c.slug}`}
-        className="flex flex-col rounded-2xl bg-surface p-4 transition-colors hover:bg-surface-2"
+        className="rounded-2xl bg-surface p-4 transition-colors hover:bg-surface-2"
       >
-        <div className="flex items-center justify-between">
-          <SideMark side={c.side} />
-          <span className="tabular font-mono text-[13px] text-muted">
+        <h3 className="text-[16px] font-semibold leading-snug">{c.name}</h3>
+        <div className="mt-3 flex items-center gap-2.5">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-seal/40">
+            <div
+              className="h-full rounded-full bg-white"
+              style={{ width: `${(finished / Math.max(1, trainable.length)) * 100}%` }}
+            />
+          </div>
+          <span className="tabular font-mono text-[12px] text-muted">
             {finished}/{trainable.length}
           </span>
-        </div>
-        <h3 className="mt-2 text-[18px] font-semibold">{c.name}</h3>
-        <p className="mt-1 flex-1 text-[14px] leading-snug text-muted">{c.tagline}</p>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-canvas/70">
-          <div
-            className="h-full rounded-full bg-seal"
-            style={{ width: `${(finished / Math.max(1, trainable.length)) * 100}%` }}
-          />
         </div>
       </Link>
     );
@@ -78,10 +65,7 @@ export default function LearnPage() {
               >
                 {isDone ? <IconCheck size={15} strokeWidth={2.5} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{l.title}</p>
-                <p className="truncate text-[14px] text-muted">{l.tagline}</p>
-              </div>
+              <p className="min-w-0 flex-1 truncate font-semibold">{l.title}</p>
               <IconChevronRight size={18} className="shrink-0 text-muted" />
             </Link>
           );
@@ -91,13 +75,13 @@ export default function LearnPage() {
 
   return (
     <div>
-      <PageHeader title="Lernen" subtitle="Eröffnungen Zug für Zug, dazu Mittelspiel und Endspiel." />
+      <PageHeader title="Lernen" />
 
       <Section
         title="Deine Eröffnungen"
         aside={
-          <button onClick={() => setEditing((e) => !e)} className="text-[15px] font-semibold text-coral">
-            {editing ? "Fertig" : "Auswählen"}
+          <button onClick={() => setEditing((e) => !e)} className="text-[15px] font-semibold text-ink">
+            {editing ? "Fertig" : "Bearbeiten"}
           </button>
         }
       >
@@ -122,24 +106,22 @@ export default function LearnPage() {
             ))}
           </Panel>
         ) : myCourses.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{myCourses.map(courseCard)}</div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{myCourses.map(courseCard)}</div>
         ) : (
           mine && (
-            <Panel className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center">
-              <p className="flex-1 text-[15px] text-muted">
-                Wähle aus, welche Eröffnungen du spielst. Sie stehen dann hier oben.
-              </p>
-              <Button variant="primary" onClick={() => setEditing(true)}>
-                Eröffnungen wählen
-              </Button>
-            </Panel>
+            <button
+              onClick={() => setEditing(true)}
+              className="flex h-16 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/30 text-[15px] font-semibold text-muted hover:border-white/60 hover:text-ink"
+            >
+              <IconPlus size={18} /> Eröffnungen wählen
+            </button>
           )
         )}
       </Section>
 
       {others.length > 0 && !editing && (
-        <Section title={myCourses.length ? "Weitere Eröffnungen" : "Alle Eröffnungen"}>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{others.map(courseCard)}</div>
+        <Section title={myCourses.length ? "Weitere" : "Eröffnungen"}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{others.map(courseCard)}</div>
         </Section>
       )}
 

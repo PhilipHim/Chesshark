@@ -3,8 +3,10 @@
 import { Chessboard, type Arrow, type ChessboardOptions } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import { useMemo, useState } from "react";
+import type { MoveClass } from "@/lib/classify";
+import { ClassIcon } from "./ClassIcon";
 
-export type Badge = { square: string; symbol: string; color: string };
+export type Badge = { square: string; cls: MoveClass };
 
 type Props = {
   fen: string;
@@ -17,9 +19,11 @@ type Props = {
   id?: string;
 };
 
-const LIGHT = "#e4eaf0";
-const DARK = "#6f8ca4";
-const LAST_MOVE = "rgba(255, 212, 92, 0.55)";
+const LIGHT = "#eef4fa";
+const DARK = "#82acd3";
+const LAST_LIGHT = "#f4e88e";
+const LAST_DARK = "#d6c766";
+const isDark = (sq: string) => (sq.charCodeAt(0) - 97 + Number(sq[1])) % 2 === 1;
 const SELECTED = "rgba(255, 111, 97, 0.5)";
 
 export function Board({ fen, orientation = "white", arrows = [], highlight, badge, onMove, id = "board" }: Props) {
@@ -36,15 +40,15 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
 
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (highlight) {
-    const c = highlight.color ?? LAST_MOVE;
-    squareStyles[highlight.from] = { background: c };
-    squareStyles[highlight.to] = { background: c };
+    for (const sq of [highlight.from, highlight.to]) {
+      squareStyles[sq] = { background: highlight.color ?? (isDark(sq) ? LAST_DARK : LAST_LIGHT) };
+    }
   }
   if (selected) squareStyles[selected] = { background: SELECTED };
   for (const t of targets) {
     squareStyles[t] = {
       ...squareStyles[t],
-      backgroundImage: "radial-gradient(circle, rgba(11,27,46,.28) 22%, transparent 24%)",
+      backgroundImage: "radial-gradient(circle, rgba(15,58,102,.3) 22%, transparent 24%)",
     };
   }
 
@@ -67,7 +71,7 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
     animationDurationInMs: 180,
     lightSquareStyle: { backgroundColor: LIGHT },
     darkSquareStyle: { backgroundColor: DARK },
-    boardStyle: { borderRadius: 10, overflow: "hidden", boxShadow: "0 10px 30px rgba(3, 10, 20, 0.45)" },
+    boardStyle: { borderRadius: 10, overflow: "hidden", boxShadow: "0 10px 30px rgba(8, 30, 60, 0.35)" },
     squareStyles,
     clearArrowsOnPositionChange: true,
     canDragPiece: ({ piece }) => !!onMove && piece.pieceType[0] === fen.split(" ")[1],
@@ -94,24 +98,16 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
           <span
             style={{
               position: "absolute",
-              top: "-6%",
-              right: "-6%",
-              width: "42%",
-              height: "42%",
-              borderRadius: "50%",
-              background: badge.color,
-              color: "#fff",
-              fontSize: "clamp(9px, 2.6vw, 14px)",
-              fontWeight: 800,
+              top: "-14%",
+              right: "-14%",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 1px 3px rgba(0,0,0,.5)",
+              width: "46%",
+              height: "46%",
               zIndex: 10,
               pointerEvents: "none",
             }}
           >
-            {badge.symbol}
+            <ClassIcon cls={badge.cls} size="100%" shadow />
           </span>
         )}
       </div>

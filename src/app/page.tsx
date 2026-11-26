@@ -18,17 +18,16 @@ const TIME_LABEL: Record<string, string> = {
 };
 
 function outcome(g: GameRecord): { label: string; tone: string } {
-  if (g.result === "½-½" || g.result === "1/2-1/2") return { label: "Remis", tone: "bg-muted" };
-  if (!g.userColor) return { label: g.result, tone: "bg-muted" };
+  if (g.result === "½-½" || g.result === "1/2-1/2") return { label: "Remis", tone: "bg-white/15 text-ink" };
+  if (!g.userColor) return { label: g.result, tone: "bg-white/15 text-ink" };
   const won = (g.result === "1-0" && g.userColor === "w") || (g.result === "0-1" && g.userColor === "b");
-  return won ? { label: "Sieg", tone: "bg-good" } : { label: "Niederlage", tone: "bg-bad" };
+  return won ? { label: "Sieg", tone: "bg-[#81b64c] text-white" } : { label: "Niederlage", tone: "bg-coral text-white" };
 }
 
 export default function GamesPage() {
   const user = useLiveQuery(() => db.settings.get("chesscomUser"), [])?.value;
   const loaded = useLiveQuery(() => db.settings.get("chesscomUser").then(() => true), []);
   const games = useLiveQuery(() => db.games.orderBy("endTime").reverse().limit(150).toArray(), []);
-  const analysed = useLiveQuery(async () => new Set(await db.analyses.toCollection().primaryKeys()), []);
   const [status, setStatus] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
@@ -60,14 +59,7 @@ export default function GamesPage() {
     <div>
       <PageHeader
         title="Partien"
-        subtitle={
-          user && (
-            <span>
-              chess.com <span className="text-ink">{user}</span>
-              {status && <span> · {status}</span>}
-            </span>
-          )
-        }
+        subtitle={status ?? user}
         actions={
           <>
             <Button size="sm" onClick={() => setShowPaste(true)} aria-label="PGN einfügen">
@@ -92,35 +84,18 @@ export default function GamesPage() {
               <Link
                 key={g.id}
                 href={`/partie?id=${encodeURIComponent(g.id)}`}
-                className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-surface-2/60 md:grid md:grid-cols-[2rem_minmax(0,1.3fr)_minmax(0,1fr)_7rem_6.5rem_1rem] md:gap-4"
+                className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
               >
-                <span
-                  className={`h-7 w-7 shrink-0 rounded-md ${
-                    g.userColor === "b" ? "bg-[#0e2033] ring-1 ring-line" : "bg-[#e9eef3]"
-                  }`}
-                  title={g.userColor === "b" ? "Du hattest Schwarz" : "Du hattest Weiß"}
-                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
                     {opp} {oppElo ? <span className="tabular font-normal text-muted">{oppElo}</span> : null}
                   </p>
-                  <p className="truncate text-[13px] text-muted md:hidden">
+                  <p className="tabular text-[13px] text-muted">
                     {TIME_LABEL[g.timeClass ?? ""] ?? g.timeClass} · {new Date(g.endTime).toLocaleDateString("de-DE")}
-                    {g.opening ? ` · ${g.opening}` : ""}
                   </p>
                 </div>
-                <p className="hidden truncate text-[14px] text-muted md:block">{g.opening ?? ""}</p>
-                <p className="tabular hidden text-[14px] text-muted md:block">
-                  {TIME_LABEL[g.timeClass ?? ""] ?? g.timeClass} · {new Date(g.endTime).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
-                </p>
-                <div className="flex shrink-0 flex-col items-end gap-0.5 md:items-start">
-                  <span className="flex items-center gap-1.5 text-[14px] font-semibold">
-                    <span className={`h-2 w-2 rounded-full ${o.tone}`} />
-                    {o.label}
-                  </span>
-                  {analysed?.has(g.id) && <span className="text-[12px] text-muted">analysiert</span>}
-                </div>
-                <IconChevronRight size={16} className="hidden text-muted md:block" />
+                <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${o.tone}`}>{o.label}</span>
+                <IconChevronRight size={16} className="text-muted" />
               </Link>
             );
           })}
@@ -129,8 +104,7 @@ export default function GamesPage() {
 
       {games && games.length === 0 && !syncing && (
         <Panel className="p-6 text-center">
-          <p className="font-semibold">Noch keine Partien gefunden.</p>
-          <p className="mt-1 text-[15px] text-muted">Spiel eine Partie auf chess.com oder füge eine PGN ein.</p>
+          <p className="text-muted">Noch keine Partien.</p>
         </Panel>
       )}
 
@@ -174,12 +148,8 @@ function Onboarding() {
         <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-coral text-[40px] leading-none text-white">
           ♞
         </span>
-        <h1 className="mt-6 text-[32px] font-bold leading-tight tracking-tight">Deine Partien, Zug für Zug erklärt.</h1>
-        <p className="mt-3 text-[16px] leading-relaxed text-muted">
-          Gib deinen chess.com-Namen ein. Chesser lädt deine Partien und analysiert sie mit Stockfish. Ein Passwort
-          brauchst du nicht.
-        </p>
-        <label className="mt-8 block text-[13px] font-semibold text-muted" htmlFor="cc-user">
+        <h1 className="mt-6 text-[32px] font-bold leading-tight tracking-tight">Dein chess.com-Name</h1>
+        <label className="sr-only" htmlFor="cc-user">
           chess.com-Benutzername
         </label>
         <input
@@ -190,7 +160,7 @@ function Onboarding() {
           placeholder="z. B. hikaru"
           autoCapitalize="none"
           autoCorrect="off"
-          className="mt-2 h-13 w-full rounded-xl bg-surface px-4 text-[17px] outline-none ring-1 ring-line placeholder:text-muted/60 focus:ring-2 focus:ring-coral"
+          className="mt-6 h-13 w-full rounded-xl bg-surface px-4 text-[17px] outline-none ring-1 ring-line placeholder:text-muted/60 focus:ring-2 focus:ring-coral"
         />
         {error && <p className="mt-2 text-[14px] text-bad">{error}</p>}
         <Button variant="primary" size="lg" className="mt-4 w-full" onClick={save} disabled={busy || !name.trim()}>
@@ -224,7 +194,7 @@ function PasteDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-[#050d18]/70 md:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end bg-[#0b2340]/60 md:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal
@@ -235,10 +205,7 @@ function PasteDialog({ onClose }: { onClose: () => void }) {
         <h2 id="paste-title" className="text-[20px] font-bold">
           Partie einfügen
         </h2>
-        <p className="mt-1 text-[14px] leading-snug text-muted">
-          Für Partien gegen Bots oder den Coach: In der chess.com-App die Partie öffnen, auf Teilen und dann auf PGN
-          kopieren tippen und hier einfügen.
-        </p>
+        <p className="mt-1 text-[14px] text-muted">chess.com: Partie teilen, PGN kopieren.</p>
         <textarea
           value={pgn}
           onChange={(e) => setPgn(e.target.value)}

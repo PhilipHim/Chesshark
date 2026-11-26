@@ -10,7 +10,7 @@ export function appIcon(size: number) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0b1b2e",
+          background: "#2a6db2",
           color: "#ff6f61",
           fontSize: size * 0.68,
           lineHeight: 1,

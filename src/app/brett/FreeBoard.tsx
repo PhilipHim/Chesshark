@@ -69,7 +69,7 @@ export function FreeBoard({
 
   return (
     <div>
-      <PageHeader title="Freies Brett" subtitle="Ziehe für beide Seiten." back={{ onClick: onExit, label: "Spielen" }} />
+      <PageHeader title="Freies Brett" back={{ onClick: onExit, label: "Spielen" }} />
       <BoardLayout
         board={
           <div className="flex gap-2">

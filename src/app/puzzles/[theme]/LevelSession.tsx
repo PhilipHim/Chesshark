@@ -8,7 +8,6 @@ import {
   completeLevel,
   LEVEL_COUNT,
   levelPuzzles,
-  PASS_SCORE,
   PUZZLES_PER_LEVEL,
   recordAttempt,
   type Puzzle,
@@ -92,14 +91,7 @@ export function LevelSession({
             {earned === 3 ? "Perfect." : passed ? "Level complete." : "Not quite."}
           </h2>
           <p className="tabular mt-1 text-[17px] text-muted">
-            {score} of {total} solved on the first try
-          </p>
-          <p className="mt-3 text-[15px] text-muted">
-            {passed
-              ? level < LEVEL_COUNT
-                ? `Level ${level + 1} is unlocked.`
-                : `You finished every level of ${theme.name}.`
-              : `You need ${PASS_SCORE} correct to pass. The puzzles change each time.`}
+            {score}/{total}
           </p>
           <div className="mt-6 grid gap-2">
             {passed && level < LEVEL_COUNT && (

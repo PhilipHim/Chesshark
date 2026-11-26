@@ -66,10 +66,10 @@ export default function SettingsPage() {
 
       <Section title="chess.com">
         <Panel className="p-4">
-          <label htmlFor="user" className="text-[13px] font-semibold text-muted">
+          <label htmlFor="user" className="sr-only">
             Benutzername
           </label>
-          <div className="mt-2 flex gap-2">
+          <div className="flex gap-2">
             <input
               id="user"
               value={name}
@@ -77,7 +77,7 @@ export default function SettingsPage() {
               onKeyDown={(e) => e.key === "Enter" && saveUser()}
               autoCapitalize="none"
               autoCorrect="off"
-              className="h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3.5 outline-none ring-1 ring-line focus:ring-2 focus:ring-coral"
+              className="h-11 min-w-0 flex-1 rounded-xl bg-canvas px-3.5 outline-none ring-1 ring-line focus:ring-2 focus:ring-white"
             />
             <Button variant="primary" onClick={saveUser}>
               Speichern
@@ -113,26 +113,13 @@ export default function SettingsPage() {
             >
               <div className="flex-1">
                 <p className="font-semibold">{DEPTH_LABEL[k].name}</p>
-                <p className="text-[14px] text-muted">{DEPTH_LABEL[k].detail}</p>
               </div>
-              {depth === k && <IconCheck size={20} className="text-coral" />}
+              {depth === k && <IconCheck size={20} />}
             </button>
           ))}
         </Panel>
       </Section>
 
-      <Section title="Als App installieren">
-        <Panel className="p-4 text-[15px] leading-relaxed text-muted">
-          <p>
-            <span className="font-semibold text-ink">iPhone und iPad: </span>
-            In Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.
-          </p>
-          <p className="mt-2">
-            <span className="font-semibold text-ink">Mac: </span>
-            In Safari im Menü Ablage „Zum Dock hinzufügen“ wählen.
-          </p>
-        </Panel>
-      </Section>
 
       <Button
         variant="ghost"

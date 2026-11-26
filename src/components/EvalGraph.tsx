@@ -18,7 +18,7 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
       preserveAspectRatio="none"
       role="img"
       aria-label="Bewertungsverlauf der Partie"
-      className="h-20 w-full cursor-pointer overflow-hidden rounded-xl bg-[#1f3954]"
+      className="h-20 w-full cursor-pointer overflow-hidden rounded-xl bg-[#173f68]"
       onClick={(e) => {
         const r = (e.currentTarget as SVGElement).getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * W;
@@ -26,7 +26,7 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
       }}
     >
       <polygon points={area} fill="#e9eef3" />
-      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#6f8ca4" strokeWidth="0.5" />
+      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#7aa6cf" strokeWidth="0.5" />
       {moves.map((m, i) =>
         ["brilliant", "great", "mistake", "miss", "blunder"].includes(m.cls) ? (
           <circle

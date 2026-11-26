@@ -74,7 +74,7 @@ export function PlayerRow({
     <div className="flex items-center gap-3 py-2">
       <span
         className={`flex h-9 w-9 items-center justify-center rounded-lg text-[20px] leading-none ${
-          color === "w" ? "bg-[#e9eef3] text-[#0b1b2e]" : "bg-[#0e2033] text-[#e9eef3] ring-1 ring-line"
+          color === "w" ? "bg-[#e9eef3] text-[#173f68]" : "bg-[#173f68] text-[#e9eef3] ring-1 ring-line"
         }`}
         aria-hidden
       >

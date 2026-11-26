@@ -57,11 +57,11 @@ export function PageHeader({
     <header className="safe-top mb-5 lg:pt-8">
       {back &&
         (back.href ? (
-          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-[15px] text-coral">
+          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-[15px] text-muted hover:text-ink">
             <span aria-hidden>‹</span> {back.label}
           </Link>
         ) : (
-          <button onClick={back.onClick} className="mb-2 inline-flex items-center gap-1 text-[15px] text-coral">
+          <button onClick={back.onClick} className="mb-2 inline-flex items-center gap-1 text-[15px] text-muted hover:text-ink">
             <span aria-hidden>‹</span> {back.label}
           </button>
         ))}
@@ -132,7 +132,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors ${
-          checked ? "bg-[#6f8ca4]" : "bg-elevated"
+          checked ? "bg-seal" : "bg-elevated"
         }`}
       >
         <span

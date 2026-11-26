@@ -37,13 +37,12 @@ export function CourseView({ slug }: { slug: string }) {
     <div className="max-w-4xl">
       <PageHeader
         title={course.name}
-        subtitle={`Du spielst ${course.side === "w" ? "Weiß" : "Schwarz"}. ${course.tagline}`}
+        subtitle={course.side === "w" ? "Weiß" : "Schwarz"}
         back={{ href: "/lernen", label: "Lernen" }}
       />
 
       <div className="grid gap-x-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <p className="mb-6 text-[16px] leading-relaxed">{course.about}</p>
           <Section title="Varianten">
             <Panel className="divide-y divide-line overflow-hidden">
               {course.lines.map((line) => {
@@ -67,7 +66,6 @@ export function CourseView({ slug }: { slug: string }) {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold">{line.name}</p>
-                        {line.intro && <p className="mt-1 text-[14px] leading-snug text-muted">{line.intro}</p>}
                         <div className="mt-3 flex gap-2">
                           <Button size="sm" onClick={() => setActive({ line, mode: "view", key: Date.now() })}>
                             Ansehen
@@ -92,7 +90,7 @@ export function CourseView({ slug }: { slug: string }) {
         </div>
 
         <div className="lg:pt-1">
-          <Section title="Die wichtigsten Ideen">
+          <Section title="Ideen">
             <Panel className="p-4">
               <ol className="space-y-3 text-[15px] leading-snug">
                 {course.plans.map((p, i) => (
@@ -106,7 +104,7 @@ export function CourseView({ slug }: { slug: string }) {
           </Section>
           <Panel>
             <Toggle
-              label="Gehört zu meinen Eröffnungen"
+              label="Meine Eröffnung"
               checked={!!mine?.includes(course.slug)}
               onChange={(v) => toggleMine(course.slug, v)}
             />
@@ -188,7 +186,7 @@ function LinePlayer({
       return true;
     }
     setMistakes((n) => n + 1);
-    setWrong(`${m.san} ist hier nicht der Zug dieser Variante. Überleg nochmal, was der Plan ist.`);
+    setWrong(`${m.san} passt hier nicht.`);
     return false;
   };
 
@@ -196,7 +194,7 @@ function LinePlayer({
     <div>
       <PageHeader
         title={line.name}
-        subtitle={mode === "train" ? "Üben: spiel die Züge deiner Seite" : "Ansehen: Zug für Zug erklärt"}
+        subtitle={mode === "train" ? "Üben" : undefined}
         back={{ onClick: onBack, label: course.name }}
       />
       <BoardLayout
@@ -237,12 +235,11 @@ function LinePlayer({
                   {step.note && <p className="mt-1.5">{step.note}</p>}
                 </>
               ) : (
-                <p className="text-muted">{line.intro || "Ausgangsstellung."}</p>
+                <p className="text-muted">{mode === "train" ? "" : "Tippe auf Weiter."}</p>
               )}
               {finished && mode === "train" && (
                 <p className="mt-3 border-t border-line pt-3 font-semibold">
                   {mistakes === 0 ? "Perfekt, ohne Fehler." : `Geschafft mit ${mistakes} Fehler${mistakes === 1 ? "" : "n"}.`}
-                  {mistakes > 1 && <span className="font-normal text-muted"> Wiederhole die Variante, bis sie sitzt.</span>}
                 </p>
               )}
             </Panel>

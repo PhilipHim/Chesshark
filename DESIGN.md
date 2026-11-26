@@ -6,16 +6,16 @@ Brief: A private chess trainer for one player. It analyses chess.com games, trai
 
 | Role | Value | Use |
 | --- | --- | --- |
-| Canvas | `#0B1B2E` navy | Page background |
-| Surface | `#12263D` | Grouped content |
-| Surface 2 | `#1A3250` | Controls, pressed rows |
-| Seal | `#4A6A85` seal blue | Dark board squares, locked nodes, secondary fills |
-| Ink | `#F2F5F8` | Primary text |
-| Muted | `#93A9BD` | Secondary text |
+| Canvas | `#2A6DB2` sky blue | Page background |
+| Surface | `#3B80C4` | Cards and grouped content |
+| Surface 2 | `#488DCF` | Controls, pressed rows |
+| Seal | `#0F3A66` deep blue | Passed levels, toggles, track backgrounds |
+| Ink | `#FFFFFF` | Primary text |
+| Muted | `#D2E4F4` | Secondary text |
 | Coral | `#FF6F61` | Primary action, active tab, engine arrows. Rare. |
-| Good | `#3FBF8F` | Correct answers only |
+| Good | `#7FE0B4` | Correct answers only |
 
-Board: light `#E4EAF0`, dark `#6F8CA4`.
+Board: light `#EEF4FA`, dark `#82ACD3`. Last move: solid yellow `#F4E88E` / `#D6C766`. Move classifications use the chess.com colors and round icons (`ClassIcon`). Text is kept to the minimum: names, numbers, one action.
 
 ## Type
 

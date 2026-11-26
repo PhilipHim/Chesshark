@@ -46,26 +46,25 @@ export function PlayView() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Spielen" subtitle="Stockfish läuft direkt auf deinem Gerät, auch ohne Internet." />
+      <PageHeader title="Spielen" />
 
       <div className="mb-6 grid grid-cols-2 gap-3">
         {(
           [
-            { id: "bot", title: "Gegen Bot", text: "Acht Stärkestufen", Icon: IconCpu },
-            { id: "free", title: "Freies Brett", text: "Beide Seiten, mit Engine", Icon: IconBoard },
+            { id: "bot", title: "Gegen Bot", Icon: IconCpu },
+            { id: "free", title: "Freies Brett", Icon: IconBoard },
           ] as const
-        ).map(({ id, title, text, Icon }) => (
+        ).map(({ id, title, Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={`rounded-2xl p-4 text-left transition-colors ${
-              tab === id ? "bg-surface-2 ring-2 ring-[#6f8ca4]" : "bg-surface hover:bg-surface-2"
+              tab === id ? "bg-surface-2 ring-2 ring-white/80" : "bg-surface hover:bg-surface-2"
             }`}
           >
             <Icon size={26} className={tab === id ? "text-ink" : "text-muted"} />
             <p className="mt-3 text-[17px] font-semibold">{title}</p>
-            <p className="text-[14px] text-muted">{text}</p>
           </button>
         ))}
       </div>
@@ -78,7 +77,6 @@ export function PlayView() {
                 <p className="text-[20px] font-bold">{bot.name}</p>
                 <p className="tabular font-mono text-[14px] text-muted">Stufe {bot.level}/8</p>
               </div>
-              <p className="mt-0.5 text-[15px] text-muted">{bot.about}</p>
               <div className="mt-4 grid grid-cols-8 gap-1.5" role="radiogroup" aria-label="Stärke">
                 {BOT_LEVELS.map((b) => (
                   <button
