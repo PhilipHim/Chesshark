@@ -1,7 +1,7 @@
 "use client";
 
 import { Chess } from "chess.js";
-import { db, getSetting, setSetting } from "./db";
+import { db, getSetting, setSetting, type ThemeProgress } from "./db";
 
 export type Puzzle = {
   id: string;
@@ -11,72 +11,86 @@ export type Puzzle = {
   moves: string[];
   rating: number;
   themes: string;
-  /** Opponent's move that led to the puzzle position (for the arrow hint) */
+  /** Opponent's move that led to the puzzle position */
   lastMove?: string;
   source: "lichess" | "chesscom-daily" | "own";
   title?: string;
 };
 
-type Row = [string, string, string, number, string, string];
+type Row = [string, string, string, number, string];
 
-const START_RATING = 800;
+export * from "./puzzleThemes";
+import { LEVEL_COUNT, PASS_SCORE, PUZZLES_PER_LEVEL } from "./puzzleThemes";
 
-export const LEVELS = [
-  { min: 0, name: "Bauer", icon: "♟" },
-  { min: 700, name: "Springer", icon: "♞" },
-  { min: 900, name: "Läufer", icon: "♝" },
-  { min: 1100, name: "Turm", icon: "♜" },
-  { min: 1300, name: "Dame", icon: "♛" },
-  { min: 1500, name: "König", icon: "♚" },
-  { min: 1700, name: "Meisteranwärter", icon: "🎖" },
-  { min: 1900, name: "Kandidat", icon: "🏅" },
-  { min: 2100, name: "Meister", icon: "🏆" },
-  { min: 2300, name: "Großmeister", icon: "👑" },
-];
-
-export function levelFor(rating: number) {
-  let idx = 0;
-  LEVELS.forEach((l, i) => {
-    if (rating >= l.min) idx = i;
-  });
-  const next = LEVELS[idx + 1];
-  const cur = LEVELS[idx];
-  const progress = next ? (rating - cur.min) / (next.min - cur.min) : 1;
-  return { index: idx, current: cur, next, progress: Math.max(0, Math.min(1, progress)) };
-}
-
-export async function getPuzzleRating(): Promise<number> {
-  return Number((await getSetting("puzzleRating")) ?? START_RATING);
-}
-
-const bucketCache = new Map<number, Row[]>();
-async function loadBucket(bucket: number): Promise<Row[]> {
-  const cached = bucketCache.get(bucket);
+const themeCache = new Map<string, Row[][]>();
+async function loadTheme(theme: string): Promise<Row[][]> {
+  const cached = themeCache.get(theme);
   if (cached) return cached;
-  const res = await fetch(`/puzzles/${bucket}.json`);
-  const rows = (await res.json()) as Row[];
-  bucketCache.set(bucket, rows);
-  return rows;
+  const res = await fetch(`/puzzles/themes/${theme}.json`);
+  if (!res.ok) throw new Error("Puzzles could not be loaded.");
+  const levels = (await res.json()) as Row[][];
+  themeCache.set(theme, levels);
+  return levels;
 }
 
-function rowToPuzzle(r: Row): Puzzle {
-  return { id: r[0], fen: r[1], moves: r[2].split(" "), rating: r[3], themes: r[4], lastMove: r[5], source: "lichess" };
+let indexCache: Record<string, [number, number][]> | null = null;
+/** Rating range per level, per theme */
+export async function levelRanges(): Promise<Record<string, [number, number][]>> {
+  if (indexCache) return indexCache;
+  indexCache = (await (await fetch("/puzzles/index.json")).json()) as Record<string, [number, number][]>;
+  return indexCache;
 }
 
-export async function nextPuzzle(opts: { theme?: string } = {}): Promise<Puzzle> {
-  const rating = await getPuzzleRating();
-  const done = new Set((await db.puzzleAttempts.toArray()).map((a) => a.puzzleId));
-  const offsets = [0, 100, -100, 200, -200, 300];
-  const shuffled = [...offsets.slice(0, 3)].sort(() => Math.random() - 0.5).concat(offsets.slice(3));
-  for (const off of shuffled) {
-    const bucket = Math.min(2800, Math.max(400, Math.round((rating + off) / 100) * 100));
-    const rows = (await loadBucket(bucket)).filter(
-      (r) => !done.has(r[0]) && (!opts.theme || r[4].split(" ").includes(opts.theme)),
-    );
-    if (rows.length) return rowToPuzzle(rows[Math.floor(Math.random() * rows.length)]);
-  }
-  const rows = await loadBucket(1000);
-  return rowToPuzzle(rows[Math.floor(Math.random() * rows.length)]);
+function rowToPuzzle(r: Row, theme: string): Puzzle {
+  return { id: r[0], fen: r[1], moves: r[2].split(" "), rating: r[3], themes: theme, lastMove: r[4], source: "lichess" };
+}
+
+/** Picks the puzzles for one level, preferring ones not solved before. */
+export async function levelPuzzles(theme: string, level: number): Promise<Puzzle[]> {
+  const rows = (await loadTheme(theme))[level - 1] ?? [];
+  const seen = new Set(
+    (await db.puzzleAttempts.where("puzzleId").anyOf(rows.map((r) => r[0])).toArray()).map((a) => a.puzzleId),
+  );
+  const shuffled = [...rows].sort(() => Math.random() - 0.5);
+  const fresh = shuffled.filter((r) => !seen.has(r[0]));
+  const old = shuffled.filter((r) => seen.has(r[0]));
+  return [...fresh, ...old]
+    .slice(0, PUZZLES_PER_LEVEL)
+    .sort((a, b) => a[3] - b[3])
+    .map((r) => rowToPuzzle(r, theme));
+}
+
+export function emptyProgress(theme: string): ThemeProgress {
+  return { theme, stars: Array(LEVEL_COUNT).fill(0), updatedAt: 0 };
+}
+
+/** Highest level that can be played (1-based). */
+export function unlockedLevel(p: ThemeProgress | undefined): number {
+  if (!p) return 1;
+  const firstOpen = p.stars.findIndex((s) => s === 0);
+  return firstOpen === -1 ? LEVEL_COUNT : firstOpen + 1;
+}
+
+export function passedCount(p: ThemeProgress | undefined): number {
+  return p ? p.stars.filter((s) => s > 0).length : 0;
+}
+
+export function starsFor(score: number): number {
+  if (score >= PUZZLES_PER_LEVEL) return 3;
+  if (score >= PUZZLES_PER_LEVEL - 1) return 2;
+  if (score >= PASS_SCORE) return 1;
+  return 0;
+}
+
+/** Saves a finished level. Returns the stars earned (0 = not passed). */
+export async function completeLevel(theme: string, level: number, score: number): Promise<number> {
+  const stars = starsFor(score);
+  const current = (await db.themeProgress.get(theme)) ?? emptyProgress(theme);
+  const next = [...current.stars];
+  next[level - 1] = Math.max(next[level - 1] ?? 0, stars);
+  await db.themeProgress.put({ theme, stars: next, updatedAt: Date.now() });
+  await setSetting("lastTheme", theme);
+  return stars;
 }
 
 export async function dailyPuzzle(): Promise<Puzzle | null> {
@@ -101,20 +115,33 @@ export async function dailyPuzzle(): Promise<Puzzle | null> {
   }
 }
 
-/** Records a solved/failed puzzle and updates rating and day streak. */
-export async function recordAttempt(p: Puzzle, success: boolean): Promise<{ rating: number; delta: number }> {
-  const rating = await getPuzzleRating();
-  let next = rating;
-  if (p.source === "lichess") {
-    const count = await db.puzzleAttempts.count();
-    const k = count < 20 ? 40 : 24;
-    const expected = 1 / (1 + 10 ** ((p.rating - rating) / 400));
-    next = Math.round(rating + k * ((success ? 1 : 0) - expected));
-    next = Math.max(100, next);
-    await setSetting("puzzleRating", String(next));
+/** Positions from the user's own analysed games where they went wrong. */
+export async function mistakePuzzles(): Promise<Puzzle[]> {
+  const [games, analyses] = await Promise.all([db.games.toArray(), db.analyses.toArray()]);
+  const colorOf = new Map(games.map((g) => [g.id, g.userColor]));
+  const out: Puzzle[] = [];
+  for (const a of analyses) {
+    const color = colorOf.get(a.gameId);
+    for (const m of a.moves) {
+      if (color && m.color !== color) continue;
+      if (!["mistake", "blunder", "miss"].includes(m.cls) || !m.bestUci || m.winBefore < 60) continue;
+      out.push({
+        id: `own-${a.gameId}-${m.ply}`,
+        fen: m.fenBefore,
+        moves: [m.bestUci],
+        rating: 0,
+        themes: "",
+        source: "own",
+        title: `Move ${Math.ceil(m.ply / 2)} of your game. You played ${m.san}.`,
+      });
+    }
   }
-  await db.puzzleAttempts.add({ puzzleId: p.id, success, ratingAfter: next, at: Date.now() });
+  return out.sort(() => Math.random() - 0.5);
+}
 
+/** Records one attempt and keeps the day streak. */
+export async function recordAttempt(p: Puzzle, success: boolean): Promise<void> {
+  await db.puzzleAttempts.add({ puzzleId: p.id, success, ratingAfter: 0, at: Date.now() });
   const today = new Date().toDateString();
   const last = await getSetting("streakDay");
   if (last !== today) {
@@ -123,7 +150,6 @@ export async function recordAttempt(p: Puzzle, success: boolean): Promise<{ rati
     await setSetting("streak", String(streak));
     await setSetting("streakDay", today);
   }
-  return { rating: next, delta: next - rating };
 }
 
 export async function getStreak(): Promise<number> {
@@ -133,16 +159,3 @@ export async function getStreak(): Promise<number> {
   if (last !== today && last !== yesterday) return 0;
   return Number((await getSetting("streak")) ?? 0);
 }
-
-export const THEMES: { id: string; label: string }[] = [
-  { id: "mateIn1", label: "Matt in 1" },
-  { id: "mateIn2", label: "Matt in 2" },
-  { id: "fork", label: "Gabel" },
-  { id: "pin", label: "Fesselung" },
-  { id: "skewer", label: "Spieß" },
-  { id: "discoveredAttack", label: "Abzugsangriff" },
-  { id: "hangingPiece", label: "Hängende Figur" },
-  { id: "backRankMate", label: "Grundreihenmatt" },
-  { id: "sacrifice", label: "Opfer" },
-  { id: "endgame", label: "Endspiel" },
-];

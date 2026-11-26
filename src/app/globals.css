@@ -1,45 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #161512;
-  --panel: #262421;
-  --panel-2: #302e2b;
-  --line: #3c3a37;
-  --text: #f0eee9;
-  --muted: #a6a29b;
-  --accent: #81b64c;
-  --accent-dark: #5d8a32;
-  --gold: #f7c631;
+  --canvas: #0b1b2e;
+  --surface: #12263d;
+  --surface-2: #1a3250;
+  --elevated: #213d5e;
+  --seal: #4a6a85;
+  --line: rgba(147, 169, 189, 0.16);
+  --ink: #f2f5f8;
+  --muted: #93a9bd;
+  --coral: #ff6f61;
+  --coral-press: #ec5a4c;
+  --good: #3fbf8f;
+  --bad: #ff8a7f;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-panel: var(--panel);
-  --color-panel-2: var(--panel-2);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--elevated);
+  --color-seal: var(--seal);
   --color-line: var(--line);
-  --color-text: var(--text);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-dark: var(--accent-dark);
-  --color-gold: var(--gold);
-  --font-sans: var(--font-geist-sans);
+  --color-coral: var(--coral);
+  --color-coral-press: var(--coral-press);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-figtree);
   --font-mono: var(--font-geist-mono);
 }
 
 html,
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--canvas);
+  color: var(--ink);
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  padding-bottom: env(safe-area-inset-bottom);
+  font-feature-settings: "ss01", "cv11";
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .safe-top {
-  padding-top: max(env(safe-area-inset-top), 0.75rem);
+  padding-top: max(env(safe-area-inset-top), 1rem);
+}
+
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -47,4 +64,13 @@ body {
 }
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

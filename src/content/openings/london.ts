@@ -4,8 +4,7 @@ export const london: Course = {
   slug: "london",
   name: "Londoner System",
   side: "w",
-  mine: true,
-  tagline: "Ein fester Aufbau mit 1.d4 und Lf4, gegen fast alles spielbar.",
+  tagline: "Du baust immer dasselbe feste Gerüst auf und spielst gegen fast alles mit demselben Plan.",
   about:
     "Im Londoner System baust du fast immer dieselbe Festung: Bauern auf d4, e3 und c3, den Läufer früh nach f4, den Springer nach f3, den Königsläufer nach d3 und dann kurze Rochade. Du musst wenig Theorie können. Wichtig ist, die paar Momente zu kennen, in denen der Standardaufbau nicht passt. Genau diese Momente zeigen die Varianten unten.",
   plans: [

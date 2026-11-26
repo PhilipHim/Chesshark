@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PuzzleSolver } from "@/components/PuzzleSolver";
+import { Button, PageHeader, Panel } from "@/components/ui";
 import { lessonBySlug } from "@/content";
 import { db } from "@/lib/db";
 import type { Puzzle } from "@/lib/puzzles";
@@ -29,16 +29,12 @@ export function LessonView({ slug }: { slug: string }) {
     const ex = lesson.exercises[exIdx];
     const last = exIdx === lesson.exercises.length - 1;
     return (
-      <div className="safe-top px-3 pb-4">
-        <div className="mb-2 flex items-center justify-between">
-          <button onClick={() => setExIdx(null)} className="text-sm text-muted">
-            ‹ {lesson.title}
-          </button>
-          <span className="text-xs text-muted">
-            Übung {exIdx + 1}/{lesson.exercises.length}
-          </span>
-        </div>
-        <p className="mb-2 font-semibold">{ex.prompt}</p>
+      <div>
+        <PageHeader
+          title={`Übung ${exIdx + 1} von ${lesson.exercises.length}`}
+          subtitle={lesson.title}
+          back={{ onClick: () => setExIdx(null), label: lesson.title }}
+        />
         <PuzzleSolver
           key={exIdx}
           puzzle={puzzles[exIdx]}
@@ -46,19 +42,22 @@ export function LessonView({ slug }: { slug: string }) {
             setFinished(true);
             if (last) void db.lessons.put({ id: `lesson-${lesson.slug}`, done: true, at: Date.now() });
           }}
+          header={<p className="px-1 text-[16px] font-semibold leading-snug">{ex.prompt}</p>}
           footer={
             finished && (
-              <div className="mt-3 space-y-3">
-                <p className="text-sm leading-relaxed">{ex.explanation}</p>
-                <button
+              <div className="space-y-3">
+                <Panel className="p-4 text-[15px] leading-relaxed">{ex.explanation}</Panel>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
                   onClick={() => {
                     setFinished(false);
                     setExIdx(last ? null : exIdx + 1);
                   }}
-                  className="w-full rounded-lg bg-accent py-3 font-bold text-white"
                 >
                   {last ? "Lektion abschließen" : "Nächste Übung"}
-                </button>
+                </Button>
               </div>
             )
           }
@@ -68,25 +67,24 @@ export function LessonView({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="safe-top space-y-4 px-4 pb-4">
-      <Link href="/lernen" className="text-sm text-muted">
-        ‹ Lernen
-      </Link>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent">{lesson.phase === "mittelspiel" ? "Mittelspiel" : "Endspiel"}</p>
-        <h1 className="text-2xl font-bold">{lesson.title}</h1>
-        <p className="text-sm text-muted">{lesson.tagline}</p>
+    <div className="max-w-2xl">
+      <PageHeader
+        title={lesson.title}
+        subtitle={`${lesson.phase === "mittelspiel" ? "Mittelspiel" : "Endspiel"}. ${lesson.tagline}`}
+        back={{ href: "/lernen", label: "Lernen" }}
+      />
+      <div className="space-y-6">
+        {lesson.sections.map((s) => (
+          <section key={s.title}>
+            <h2 className="mb-1.5 text-[19px] font-semibold">{s.title}</h2>
+            <p className="text-[16px] leading-relaxed text-ink/90">{s.text}</p>
+          </section>
+        ))}
       </div>
-      {lesson.sections.map((s) => (
-        <section key={s.title} className="rounded-xl bg-panel p-4">
-          <h2 className="mb-1 font-bold">{s.title}</h2>
-          <p className="text-sm leading-relaxed">{s.text}</p>
-        </section>
-      ))}
       {lesson.exercises.length > 0 && (
-        <button onClick={() => setExIdx(0)} className="w-full rounded-xl bg-accent py-4 text-lg font-bold text-white">
+        <Button variant="primary" size="lg" className="mt-8 w-full sm:w-auto sm:min-w-60" onClick={() => setExIdx(0)}>
           {lesson.exercises.length} Übung{lesson.exercises.length === 1 ? "" : "en"} starten
-        </button>
+        </Button>
       )}
     </div>
   );

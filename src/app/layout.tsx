@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { BottomNav } from "@/components/BottomNav";
+import { Figtree, Geist_Mono } from "next/font/google";
+import { AppNav } from "@/components/AppNav";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
 });
 
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#161512",
+  themeColor: "#0b1b2e",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -30,10 +31,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">
-        <main className="mx-auto min-h-dvh w-full max-w-xl pb-24">{children}</main>
-        <BottomNav />
+    <html lang="de" className={`${figtree.variable} ${geistMono.variable} h-full`}>
+      <body className="min-h-full font-sans text-[16px]">
+        <AppNav />
+        <main className="min-h-dvh px-4 pb-28 md:pb-12 md:pl-[calc(5rem+2rem)] md:pr-8 lg:pl-[calc(15rem+3rem)] lg:pr-12">
+          <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+        </main>
+        <ServiceWorker />
       </body>
     </html>
   );

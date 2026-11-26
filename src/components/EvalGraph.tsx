@@ -16,15 +16,17 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="none"
-      className="h-16 w-full cursor-pointer rounded bg-[#403d39]"
+      role="img"
+      aria-label="Bewertungsverlauf der Partie"
+      className="h-20 w-full cursor-pointer overflow-hidden rounded-xl bg-[#1f3954]"
       onClick={(e) => {
         const r = (e.currentTarget as SVGElement).getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * W;
         onSelect(Math.max(0, Math.min(moves.length, Math.round(x / step))));
       }}
     >
-      <polygon points={area} fill="#f0eee9" />
-      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#8b8987" strokeWidth="0.5" />
+      <polygon points={area} fill="#e9eef3" />
+      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#6f8ca4" strokeWidth="0.5" />
       {moves.map((m, i) =>
         ["brilliant", "great", "mistake", "miss", "blunder"].includes(m.cls) ? (
           <circle
@@ -37,7 +39,7 @@ export function EvalGraph({ start, moves, ply, onSelect }: Props) {
           />
         ) : null,
       )}
-      <line x1={ply * step} x2={ply * step} y1="0" y2={H} stroke="#81b64c" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <line x1={ply * step} x2={ply * step} y1="0" y2={H} stroke="#ff6f61" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

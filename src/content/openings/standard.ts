@@ -4,7 +4,7 @@ export const italian: Course = {
   slug: "italienisch",
   name: "Italienische Partie",
   side: "w",
-  tagline: "1.e4 e5 2.Sf3 Sc6 3.Lc4: der Klassiker der offenen Spiele.",
+  tagline: "Schnelle Entwicklung, und der Läufer zielt früh auf den schwachen Punkt neben dem schwarzen König.",
   about:
     "Weiß entwickelt schnell und zielt mit dem Läufer auf f7, den schwächsten Punkt im schwarzen Lager. Heute spielt man meist ruhig mit c3 und d3 und baut langsam auf. Diese Eröffnung lohnt sich zu verstehen, auch wenn du sie selbst nicht spielst, denn sie zeigt die Grundprinzipien: Zentrum, Entwicklung, Rochade.",
   plans: [
@@ -60,7 +60,7 @@ export const queensGambit: Course = {
   slug: "damengambit",
   name: "Damengambit",
   side: "w",
-  tagline: "1.d4 d5 2.c4: Druck auf das schwarze Zentrum.",
+  tagline: "Weiß bietet einen Flügelbauern an, um Schwarz das Zentrum streitig zu machen.",
   about:
     "Weiß bietet den c-Bauern an, um den schwarzen d5-Bauern vom Zentrum wegzulocken. Es ist kein echtes Gambit, denn den Bauern holt man fast immer zurück. Interessant für dich als London-Spieler: Statt Lf4 kann man mit c4 aktiver spielen.",
   plans: [
@@ -94,7 +94,7 @@ export const sicilian: Course = {
   slug: "sizilianisch",
   name: "Sizilianische Verteidigung",
   side: "b",
-  tagline: "1.e4 c5: die schärfste Antwort auf 1.e4.",
+  tagline: "Schwarz kämpft vom Flügel aus ums Zentrum. Scharf und unausgeglichen, mit Chancen für beide Seiten.",
   about:
     "Schwarz kämpft mit dem c-Bauern um d4, statt symmetrisch zu spielen. Es entstehen unausgeglichene Stellungen: Weiß greift oft am Königsflügel an, Schwarz am Damenflügel. Gut zu kennen, weil du als Caro-Kann-Spieler gegen 1.e4 manchmal Abwechslung suchst.",
   plans: ["Tausch des c-Bauern gegen den d-Bauern gibt Schwarz eine Mehrheit im Zentrum.", "Die halboffene c-Linie gehört Schwarz."],
@@ -123,7 +123,7 @@ export const scandinavian: Course = {
   slug: "skandinavisch",
   name: "Skandinavische Verteidigung",
   side: "b",
-  tagline: "1.e4 d5: sofortiger Kampf ums Zentrum.",
+  tagline: "Schwarz greift sofort das weiße Zentrum an und bringt die Dame früh ins Spiel.",
   about:
     "Schwarz greift e4 sofort an. Nach exd5 Dxd5 kommt die Dame früh ins Spiel, was normalerweise riskant ist. Hier geht es aber, weil sie nach a5 ausweicht.",
   plans: ["Die Dame steht auf a5 sicher und fesselt manchmal Sc3.", "Der Läufer c8 kommt nach f5 oder g4, bevor e6 gespielt wird."],

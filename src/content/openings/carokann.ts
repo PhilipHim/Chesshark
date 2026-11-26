@@ -4,8 +4,7 @@ export const caroKann: Course = {
   slug: "caro-kann",
   name: "Caro-Kann",
   side: "b",
-  mine: true,
-  tagline: "1.e4 c6: solide, aber mit klarem Gegenspiel für Schwarz.",
+  tagline: "Schwarz stützt das Zentrum mit einem Bauern und bekommt eine sichere Stellung mit klarem Gegenspiel.",
   about:
     "Mit 1...c6 bereitest du 2...d5 vor. Du bekämpfst das weiße Zentrum, ohne dir Schwächen einzuhandeln. Der große Vorteil gegenüber der Französischen Verteidigung: Dein weißfeldriger Läufer kommt vor e6 heraus, meistens nach f5 oder g4. Caro-Kann ist schwer zu knacken, und viele Endspiele sind für Schwarz angenehm.",
   plans: [

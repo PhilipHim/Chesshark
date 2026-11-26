@@ -1,22 +1,48 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Chess } from "chess.js";
 import { Board } from "./Board";
+import { BoardLayout, Button } from "./ui";
+import { IconBulb, IconCheck, IconEye } from "./icons";
 import type { Puzzle } from "@/lib/puzzles";
 import { uciToSanLine } from "@/lib/analyze";
 
 export type PuzzleResult = "solved" | "failed";
 
+const TEXT = {
+  de: {
+    toMove: (w: boolean) => `${w ? "Weiß" : "Schwarz"} am Zug`,
+    find: "Finde den besten Zug.",
+    wrong: "Nicht der richtige Zug. Versuch es nochmal.",
+    solved: "Richtig gelöst.",
+    solvedLate: "Gelöst, aber mit Fehler.",
+    shown: "Lösung",
+    hint: "Tipp",
+    show: "Lösung zeigen",
+  },
+  en: {
+    toMove: (w: boolean) => `${w ? "White" : "Black"} to move`,
+    find: "Find the best move.",
+    wrong: "Not the right move. Try again.",
+    solved: "Correct.",
+    solvedLate: "Solved, but not on the first try.",
+    shown: "Solution",
+    hint: "Hint",
+    show: "Show solution",
+  },
+};
+
 type Props = {
   puzzle: Puzzle;
   onFinish: (result: PuzzleResult) => void;
-  /** Called once the first wrong move is made (for rating) */
-  onFirstMistake?: () => void;
-  footer?: React.ReactNode;
+  lang?: "de" | "en";
+  header?: ReactNode;
+  footer?: ReactNode;
 };
 
-export function PuzzleSolver({ puzzle, onFinish, onFirstMistake, footer }: Props) {
+export function PuzzleSolver({ puzzle, onFinish, lang = "de", header, footer }: Props) {
+  const t = TEXT[lang];
   const solverColor = puzzle.fen.split(" ")[1] as "w" | "b";
   const [fen, setFen] = useState(puzzle.fen);
   const [step, setStep] = useState(0);
@@ -33,7 +59,6 @@ export function PuzzleSolver({ puzzle, onFinish, onFirstMistake, footer }: Props
     if (failed.current) return;
     failed.current = true;
     setHadMistake(true);
-    onFirstMistake?.();
   };
 
   const finish = (r: PuzzleResult) => {
@@ -71,7 +96,6 @@ export function PuzzleSolver({ puzzle, onFinish, onFirstMistake, footer }: Props
     const correct = uci === expected || chess.isCheckmate();
     if (!correct) {
       markFailed();
-      // Show the wrong move briefly, then take it back
       setState("opponent");
       setFen(chess.fen());
       setLastMove({ from, to });
@@ -118,50 +142,76 @@ export function PuzzleSolver({ puzzle, onFinish, onFirstMistake, footer }: Props
   };
 
   const expected = puzzle.moves[step];
-  const toMoveText = solverColor === "w" ? "Weiß" : "Schwarz";
+  const line = () => uciToSanLine(puzzle.fen, puzzle.moves, 12).join(" ");
 
   return (
-    <div>
-      <Board
-        id={`puzzle-${puzzle.id}`}
-        fen={fen}
-        orientation={solverColor === "w" ? "white" : "black"}
-        onMove={state === "playing" || state === "wrong" ? onMove : undefined}
-        highlight={
-          hint && expected
-            ? { from: expected.slice(0, 2), to: expected.slice(0, 2), color: "rgba(92,139,176,0.7)" }
-            : lastMove
-        }
-      />
-      <div className="mt-3 rounded-xl bg-panel p-3">
-        {(state === "playing" || state === "opponent") && (
-          <p className="font-semibold">
-            <span className={`mr-2 inline-block h-3 w-3 rounded-sm ${solverColor === "w" ? "bg-white" : "bg-black border border-line"}`} />
-            {toMoveText} am Zug. Finde den besten Zug.
-          </p>
-        )}
-        {state === "wrong" && <p className="font-semibold text-[#ff7769]">Das ist nicht der richtige Zug. Versuch es nochmal.</p>}
-        {state === "solved" && (
-          <p className="font-semibold text-accent">
-            {hadMistake ? "Gelöst, aber mit Fehler." : "Richtig gelöst!"}{" "}
-            <span className="font-normal text-muted">({uciToSanLine(puzzle.fen, puzzle.moves, 12).join(" ")})</span>
-          </p>
-        )}
-        {state === "shown" && (
-          <p className="font-semibold text-gold">Lösung: {uciToSanLine(puzzle.fen, puzzle.moves, 12).join(" ")}</p>
-        )}
-        {(state === "playing" || state === "wrong") && (
-          <div className="mt-2 flex gap-2 text-sm">
-            <button onClick={() => setHint(true)} className="flex-1 rounded-lg bg-panel-2 py-2">
-              Tipp
-            </button>
-            <button onClick={showSolution} className="flex-1 rounded-lg bg-panel-2 py-2">
-              Lösung zeigen
-            </button>
+    <BoardLayout
+      board={
+        <Board
+          id={`puzzle-${puzzle.id}`}
+          fen={fen}
+          orientation={solverColor === "w" ? "white" : "black"}
+          onMove={state === "playing" || state === "wrong" ? onMove : undefined}
+          highlight={
+            hint && expected
+              ? { from: expected.slice(0, 2), to: expected.slice(0, 2), color: "rgba(255, 111, 97, 0.55)" }
+              : lastMove
+          }
+        />
+      }
+      panel={
+        <div className="space-y-3">
+          {header}
+          <div className="rounded-2xl bg-surface p-4">
+            {(state === "playing" || state === "opponent") && (
+              <div className="flex items-center gap-3">
+                <span
+                  className={`h-4 w-4 shrink-0 rounded-full ${
+                    solverColor === "w" ? "bg-[#f2f5f8]" : "border border-muted/50 bg-[#0b1b2e]"
+                  }`}
+                />
+                <div>
+                  <p className="text-[17px] font-semibold">{t.toMove(solverColor === "w")}</p>
+                  <p className="text-[14px] text-muted">{t.find}</p>
+                </div>
+              </div>
+            )}
+            {state === "wrong" && <p className="text-[17px] font-semibold text-bad">{t.wrong}</p>}
+            {state === "solved" && (
+              <div className="flex items-start gap-3">
+                <span
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                    hadMistake ? "bg-seal" : "bg-good"
+                  } text-white`}
+                >
+                  <IconCheck size={16} strokeWidth={2.5} />
+                </span>
+                <div>
+                  <p className="text-[17px] font-semibold">{hadMistake ? t.solvedLate : t.solved}</p>
+                  <p className="mt-0.5 font-mono text-[13px] text-muted">{line()}</p>
+                </div>
+              </div>
+            )}
+            {state === "shown" && (
+              <div>
+                <p className="text-[17px] font-semibold">{t.shown}</p>
+                <p className="mt-0.5 font-mono text-[13px] text-muted">{line()}</p>
+              </div>
+            )}
+            {(state === "playing" || state === "wrong" || state === "opponent") && (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <Button onClick={() => setHint(true)} disabled={state === "opponent" || hint} size="sm">
+                  <IconBulb size={18} /> {t.hint}
+                </Button>
+                <Button onClick={showSolution} disabled={state === "opponent"} size="sm">
+                  <IconEye size={18} /> {t.show}
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-        {footer}
-      </div>
-    </div>
+          {footer}
+        </div>
+      }
+    />
   );
 }

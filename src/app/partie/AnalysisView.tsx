@@ -12,6 +12,8 @@ import { analyzeGame, ANALYSIS_VERSION, movesFromPgn, type DepthKey } from "@/li
 import { CLASS_INFO, type MoveClass } from "@/lib/classify";
 import { explainGame, explainMove, formatEval, moveLabel } from "@/lib/explain";
 import { getEngine } from "@/lib/engine";
+import { BoardLayout, Button, IconButton, PageHeader, Panel, ProgressBar, Segmented } from "@/components/ui";
+import { IconChevronLeft, IconChevronRight, IconFirst, IconLast, IconSpark } from "@/components/icons";
 
 const SUMMARY_ORDER: MoveClass[] = ["brilliant", "great", "best", "excellent", "good", "inaccuracy", "mistake", "miss", "blunder"];
 
@@ -21,8 +23,8 @@ export function AnalysisView() {
   const analysis = useLiveQuery(() => db.analyses.get(id), [id]);
   const explanation = useLiveQuery(() => db.explanations.get(id), [id]);
 
-  if (game === undefined) return <p className="p-6 text-muted">Lade…</p>;
-  if (!game) return <p className="p-6">Partie nicht gefunden.</p>;
+  if (game === undefined) return <p className="safe-top text-muted">Lade...</p>;
+  if (!game) return <p className="safe-top">Partie nicht gefunden.</p>;
   return (
     <Analysis
       game={game}
@@ -106,213 +108,225 @@ function Analysis({
   const showBest =
     current && current.bestUci && current.bestUci !== current.uci && !["best", "forced", "brilliant", "great"].includes(current.cls);
   const arrows = showBest
-    ? [{ startSquare: current!.bestUci!.slice(0, 2), endSquare: current!.bestUci!.slice(2, 4), color: "rgba(129,182,76,0.85)" }]
+    ? [{ startSquare: current!.bestUci!.slice(0, 2), endSquare: current!.bestUci!.slice(2, 4), color: "rgba(255,111,97,0.85)" }]
     : [];
 
   const touchX = useRef<number | null>(null);
+  const topIsBlack = orientation === "white";
+  const nav = (
+    <div className="mt-3 grid grid-cols-4 gap-2">
+      {(
+        [
+          ["Zum Anfang", 0, IconFirst],
+          ["Zug zurück", ply - 1, IconChevronLeft],
+          ["Nächster Zug", ply + 1, IconChevronRight],
+          ["Zum Ende", total, IconLast],
+        ] as const
+      ).map(([label, target, Icon]) => (
+        <IconButton
+          key={label}
+          label={label}
+          onClick={() => {
+            go(target);
+            if (analysis) setTab("zug");
+          }}
+        >
+          <Icon />
+        </IconButton>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="pt-[max(env(safe-area-inset-top),0.5rem)]">
-      <div className="flex items-center justify-between px-3 py-2">
-        <Link href="/" className="text-sm text-muted">
-          ‹ Partien
-        </Link>
-        <span className="text-sm font-semibold">
-          {game.white} – {game.black} <span className="text-muted">{game.result}</span>
-        </span>
-        <span className="w-14" />
-      </div>
-
-      <PlayerRow
-        name={orientation === "white" ? game.black : game.white}
-        elo={orientation === "white" ? game.blackElo : game.whiteElo}
-        accuracy={analysis ? (orientation === "white" ? analysis.accuracy.b : analysis.accuracy.w) : null}
+    <div>
+      <PageHeader
+        title={`${game.white} gegen ${game.black}`}
+        subtitle={[game.result, game.opening].filter(Boolean).join(" · ")}
+        back={{ href: "/", label: "Partien" }}
       />
-      <div className="flex gap-1.5 px-2">
-        <EvalBar cp={cp} orientation={orientation} />
-        <div className="min-w-0 flex-1">
-          <Board
-            fen={fen}
-            orientation={orientation}
-            arrows={arrows}
-            highlight={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
-            badge={
-              current && lastMove
-                ? { square: lastMove.to, symbol: CLASS_INFO[current.cls].symbol, color: CLASS_INFO[current.cls].color }
-                : null
-            }
-          />
-        </div>
-      </div>
-      <PlayerRow
-        name={orientation === "white" ? game.white : game.black}
-        elo={orientation === "white" ? game.whiteElo : game.blackElo}
-        accuracy={analysis ? (orientation === "white" ? analysis.accuracy.w : analysis.accuracy.b) : null}
-      />
-
-      <div className="mt-1 flex gap-1 px-2">
-        {[
-          ["⏮", 0],
-          ["◀", ply - 1],
-          ["▶", ply + 1],
-          ["⏭", total],
-        ].map(([label, target]) => (
-          <button
-            key={label as string}
-            onClick={() => {
-              go(target as number);
-              if (analysis) setTab("zug");
+      <BoardLayout
+        board={
+          <div
+            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchX.current;
+              if (Math.abs(dx) > 60) go(ply + (dx < 0 ? 1 : -1));
+              touchX.current = null;
             }}
-            className="flex-1 rounded-lg bg-panel-2 py-3 text-lg active:bg-line"
           >
-            {label}
-          </button>
-        ))}
-      </div>
+            <PlayerRow
+              name={topIsBlack ? game.black : game.white}
+              elo={topIsBlack ? game.blackElo : game.whiteElo}
+              color={topIsBlack ? "b" : "w"}
+              accuracy={analysis ? (topIsBlack ? analysis.accuracy.b : analysis.accuracy.w) : null}
+            />
+            <div className="flex gap-2">
+              <EvalBar cp={cp} orientation={orientation} />
+              <div className="min-w-0 flex-1">
+                <Board
+                  fen={fen}
+                  orientation={orientation}
+                  arrows={arrows}
+                  highlight={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
+                  badge={
+                    current && lastMove
+                      ? { square: lastMove.to, symbol: CLASS_INFO[current.cls].symbol, color: CLASS_INFO[current.cls].color }
+                      : null
+                  }
+                />
+              </div>
+            </div>
+            <PlayerRow
+              name={topIsBlack ? game.white : game.black}
+              elo={topIsBlack ? game.whiteElo : game.blackElo}
+              color={topIsBlack ? "w" : "b"}
+              accuracy={analysis ? (topIsBlack ? analysis.accuracy.w : analysis.accuracy.b) : null}
+            />
+            {nav}
+          </div>
+        }
+        panel={
+          <div className="space-y-3">
+            {!analysis && (
+              <Panel className="p-5">
+                {progress ? (
+                  <>
+                    <p className="text-[17px] font-semibold">Stockfish analysiert</p>
+                    <p className="tabular mb-3 text-[14px] text-muted">
+                      Stellung {progress.done} von {progress.total}
+                    </p>
+                    <ProgressBar value={progress.done / progress.total} />
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[17px] font-semibold">Noch nicht analysiert</p>
+                    <p className="mt-1 text-[15px] text-muted">
+                      {total} Halbzüge. Die Analyse läuft direkt auf deinem Gerät und dauert etwa{" "}
+                      {Math.max(1, Math.ceil((total * 1.5) / 60))} Minute{Math.ceil((total * 1.5) / 60) > 1 ? "n" : ""}.
+                    </p>
+                    <Button variant="primary" size="lg" onClick={run} className="mt-4 w-full">
+                      Partie analysieren
+                    </Button>
+                  </>
+                )}
+              </Panel>
+            )}
 
-      <div
-        className="px-3 pt-3"
-        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          if (touchX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchX.current;
-          if (Math.abs(dx) > 50) go(ply + (dx < 0 ? 1 : -1));
-          touchX.current = null;
-        }}
-      >
-        {!analysis && (
-          <div className="rounded-xl bg-panel p-4">
-            {progress ? (
+            {error && <Panel className="p-4 text-[15px] text-bad">{error}</Panel>}
+
+            {analysis && (
               <>
-                <p className="mb-2 text-sm text-muted">
-                  Stockfish analysiert Stellung {progress.done} von {progress.total}…
-                </p>
-                <div className="h-2 overflow-hidden rounded bg-bg">
-                  <div className="h-full bg-accent transition-all" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+                <Segmented
+                  value={tab}
+                  onChange={setTab}
+                  options={[
+                    { value: "bericht", label: "Bericht" },
+                    { value: "zug", label: "Zug" },
+                    { value: "zuege", label: "Züge" },
+                  ]}
+                />
+
+                {tab === "bericht" && (
+                  <Report
+                    game={game}
+                    analysis={analysis}
+                    summary={explanation?.summary}
+                    lessons={explanation?.lessons}
+                    explaining={explaining}
+                    onExplain={() => requestExplanation(analysis)}
+                    onSelect={(p) => {
+                      go(p);
+                      setTab("zug");
+                    }}
+                    ply={ply}
+                  />
+                )}
+
+                {tab === "zug" && (
+                  <MoveCard
+                    ply={ply}
+                    move={current}
+                    text={current ? explanation?.moves[current.ply] : undefined}
+                    loading={moveExplaining === ply || (explaining && !!current && !explanation?.moves[current.ply])}
+                    onExplain={async () => {
+                      if (!current) return;
+                      setMoveExplaining(ply);
+                      setError(null);
+                      try {
+                        await explainMove(game, analysis, current);
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setMoveExplaining(null);
+                      }
+                    }}
+                    fen={fen}
+                    opponentBestLine={current?.replyLineSan}
+                  />
+                )}
+
+                {tab === "zuege" && (
+                  <MoveList
+                    moves={analysis.moves}
+                    ply={ply}
+                    onSelect={(p) => {
+                      go(p);
+                      setTab("zug");
+                    }}
+                  />
+                )}
+
+                <EvalGraph start={analysis.startEval} moves={analysis.moves} ply={ply} onSelect={go} />
+
+                <div className="flex gap-2">
+                  <Link
+                    href={`/brett?fen=${encodeURIComponent(fen)}`}
+                    className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-surface-2 text-[15px] font-semibold"
+                  >
+                    Stellung ausprobieren
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    onClick={async () => {
+                      await db.analyses.delete(game.id);
+                      await db.explanations.delete(game.id);
+                    }}
+                  >
+                    Neu analysieren
+                  </Button>
                 </div>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted">
-                  {total} Halbzüge. Die Analyse läuft direkt auf deinem Gerät und dauert etwa {Math.ceil((total * 1.5) / 60)}{" "}
-                  Minute(n).
-                </p>
-                <button onClick={run} className="mt-3 w-full rounded-xl bg-accent py-3 text-lg font-bold text-white">
-                  Partie analysieren
-                </button>
               </>
             )}
           </div>
-        )}
-
-        {error && <p className="mt-2 rounded-lg bg-[#3a2220] p-3 text-sm text-[#ff9c90]">{error}</p>}
-
-        {analysis && (
-          <>
-            <div className="mb-3 flex rounded-lg bg-panel p-1 text-sm font-semibold">
-              {(
-                [
-                  ["bericht", "Bericht"],
-                  ["zug", "Zug"],
-                  ["zuege", "Züge"],
-                ] as const
-              ).map(([k, l]) => (
-                <button
-                  key={k}
-                  onClick={() => setTab(k)}
-                  className={`flex-1 rounded-md py-2 ${tab === k ? "bg-panel-2 text-text" : "text-muted"}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-
-            {tab === "bericht" && (
-              <Report
-                game={game}
-                analysis={analysis}
-                summary={explanation?.summary}
-                lessons={explanation?.lessons}
-                explaining={explaining}
-                onExplain={() => requestExplanation(analysis)}
-                onSelect={(p) => {
-                  go(p);
-                  setTab("zug");
-                }}
-                ply={ply}
-              />
-            )}
-
-            {tab === "zug" && (
-              <MoveCard
-                ply={ply}
-                move={current}
-                text={current ? explanation?.moves[current.ply] : undefined}
-                loading={moveExplaining === ply || (explaining && !!current && !explanation?.moves[current.ply])}
-                onExplain={async () => {
-                  if (!current) return;
-                  setMoveExplaining(ply);
-                  setError(null);
-                  try {
-                    await explainMove(game, analysis, current);
-                  } catch (e) {
-                    setError((e as Error).message);
-                  } finally {
-                    setMoveExplaining(null);
-                  }
-                }}
-                fen={fen}
-                opponentBestLine={current?.replyLineSan}
-              />
-            )}
-
-            {tab === "zuege" && (
-              <MoveList
-                moves={analysis.moves}
-                ply={ply}
-                onSelect={(p) => {
-                  go(p);
-                  setTab("zug");
-                }}
-              />
-            )}
-
-            <div className="mt-3">
-              <EvalGraph start={analysis.startEval} moves={analysis.moves} ply={ply} onSelect={go} />
-            </div>
-
-            <div className="mt-3 flex gap-2 pb-4">
-              <Link
-                href={`/brett?fen=${encodeURIComponent(fen)}`}
-                className="flex-1 rounded-lg bg-panel-2 py-3 text-center text-sm font-semibold"
-              >
-                Stellung ausprobieren
-              </Link>
-              <button
-                onClick={async () => {
-                  await db.analyses.delete(game.id);
-                  await db.explanations.delete(game.id);
-                }}
-                className="rounded-lg bg-panel-2 px-4 py-3 text-sm text-muted"
-              >
-                Neu analysieren
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+        }
+      />
     </div>
   );
 }
 
-function PlayerRow({ name, elo, accuracy }: { name: string; elo?: number; accuracy: number | null }) {
+function PlayerRow({
+  name,
+  elo,
+  color,
+  accuracy,
+}: {
+  name: string;
+  elo?: number;
+  color: "w" | "b";
+  accuracy: number | null;
+}) {
   return (
-    <div className="flex items-center justify-between px-3 py-1.5 text-sm">
-      <span className="font-semibold">
-        {name} {elo ? <span className="font-normal text-muted">({elo})</span> : null}
-      </span>
+    <div className="flex items-center gap-3 py-2">
+      <span
+        className={`h-6 w-6 shrink-0 rounded-md ${color === "w" ? "bg-[#e9eef3]" : "bg-[#0e2033] ring-1 ring-line"}`}
+        aria-hidden
+      />
+      <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+        {name} {elo ? <span className="tabular font-normal text-muted">{elo}</span> : null}
+      </p>
       {accuracy !== null && (
-        <span className="rounded bg-panel-2 px-2 py-0.5 font-mono text-xs">{accuracy.toFixed(1)}%</span>
+        <span className="tabular rounded-lg bg-surface-2 px-2 py-0.5 font-mono text-[13px]">{accuracy.toFixed(1)}%</span>
       )}
     </div>
   );
@@ -322,7 +336,7 @@ function ClassPill({ cls }: { cls: MoveClass }) {
   const info = CLASS_INFO[cls];
   return (
     <span
-      className="inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
+      className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
       style={{ background: info.color }}
     >
       {info.symbol}
@@ -363,76 +377,83 @@ function Report({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl bg-panel p-4">
-        <div className="mb-3 flex justify-between text-center">
-          <div>
-            <div className="text-xs text-muted">{game.white}</div>
-            <div className="text-2xl font-bold">{analysis.accuracy.w.toFixed(1)}</div>
-          </div>
-          <div className="self-center text-xs text-muted">Genauigkeit</div>
-          <div>
-            <div className="text-xs text-muted">{game.black}</div>
-            <div className="text-2xl font-bold">{analysis.accuracy.b.toFixed(1)}</div>
-          </div>
-        </div>
-        <table className="w-full text-sm">
-          <tbody>
-            {SUMMARY_ORDER.map((cls) => (
-              <tr key={cls} className="border-t border-line/50">
-                <td className="py-1 text-center font-mono">{w[cls] ?? 0}</td>
-                <td className="py-1">
-                  <div className="flex items-center justify-center gap-2">
-                    <ClassPill cls={cls} /> {CLASS_INFO[cls].label}
-                  </div>
-                </td>
-                <td className="py-1 text-center font-mono">{b[cls] ?? 0}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="rounded-xl bg-panel p-4">
-        <h3 className="mb-2 font-bold">Trainer-Fazit</h3>
+      <Panel className="p-4">
+        <h3 className="text-[17px] font-semibold">Trainer-Fazit</h3>
         {summary ? (
           <>
-            <p className="text-sm leading-relaxed">{summary}</p>
+            <p className="mt-2 text-[15px] leading-relaxed">{summary}</p>
             {lessons && lessons.length > 0 && (
               <>
-                <h4 className="mt-3 mb-1 text-sm font-semibold text-accent">Darauf achtest du nächstes Mal</h4>
-                <ol className="list-decimal space-y-1 pl-5 text-sm">
+                <h4 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">
+                  Darauf achtest du nächstes Mal
+                </h4>
+                <ol className="mt-2 space-y-2 text-[15px] leading-snug">
                   {lessons.map((l, i) => (
-                    <li key={i}>{l}</li>
+                    <li key={i} className="flex gap-3">
+                      <span className="tabular w-4 shrink-0 font-mono text-[13px] leading-[1.4rem] text-muted">{i + 1}</span>
+                      <span>{l}</span>
+                    </li>
                   ))}
                 </ol>
               </>
             )}
           </>
         ) : explaining ? (
-          <p className="animate-pulse text-sm text-muted">Gemini schreibt die Erklärungen…</p>
+          <p className="mt-2 animate-pulse text-[15px] text-muted">Gemini schreibt die Erklärungen...</p>
         ) : (
-          <button onClick={onExplain} className="w-full rounded-lg bg-accent py-2.5 font-semibold text-white">
-            Erklärungen erstellen
-          </button>
+          <Button variant="primary" onClick={onExplain} className="mt-3 w-full">
+            <IconSpark size={18} /> Erklärungen erstellen
+          </Button>
         )}
-      </div>
+      </Panel>
 
       {highlights.length > 0 && (
-        <div className="rounded-xl bg-panel p-4">
-          <h3 className="mb-2 font-bold">Deine wichtigsten Momente</h3>
+        <Panel className="p-4">
+          <h3 className="mb-3 text-[17px] font-semibold">Deine wichtigsten Momente</h3>
           <div className="flex flex-wrap gap-2">
             {highlights.map((m) => (
               <button
                 key={m.ply}
                 onClick={() => onSelect(m.ply)}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm ${m.ply === ply ? "bg-line" : "bg-panel-2"}`}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[14px] ${
+                  m.ply === ply ? "bg-elevated" : "bg-surface-2"
+                }`}
               >
                 <ClassPill cls={m.cls} /> {moveLabel(m.ply)} {m.san}
               </button>
             ))}
           </div>
-        </div>
+        </Panel>
       )}
+
+      <Panel className="p-4">
+        <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-end text-center">
+          <div className="min-w-0">
+            <p className="truncate text-[13px] text-muted">{game.white}</p>
+            <p className="tabular font-mono text-[26px] font-semibold">{analysis.accuracy.w.toFixed(1)}</p>
+          </div>
+          <p className="pb-2 text-[13px] text-muted">Genauigkeit</p>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] text-muted">{game.black}</p>
+            <p className="tabular font-mono text-[26px] font-semibold">{analysis.accuracy.b.toFixed(1)}</p>
+          </div>
+        </div>
+        <table className="w-full text-[14px]">
+          <tbody>
+            {SUMMARY_ORDER.map((cls) => (
+              <tr key={cls} className="border-t border-line">
+                <td className="tabular w-12 py-1.5 text-center font-mono">{w[cls] ?? 0}</td>
+                <td className="py-1.5">
+                  <div className="flex items-center justify-center gap-2">
+                    <ClassPill cls={cls} /> {CLASS_INFO[cls].label}
+                  </div>
+                </td>
+                <td className="tabular w-12 py-1.5 text-center font-mono">{b[cls] ?? 0}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Panel>
     </div>
   );
 }
@@ -454,51 +475,64 @@ function MoveCard({
   opponentBestLine?: string[];
 }) {
   if (ply === 0 || !move) {
-    return <p className="rounded-xl bg-panel p-4 text-sm text-muted">Ausgangsstellung. Tippe auf ▶ oder wische, um durch die Partie zu gehen.</p>;
+    return (
+      <Panel className="p-4 text-[15px] text-muted">
+        Ausgangsstellung. Mit den Pfeilen, den Pfeiltasten oder per Wischen gehst du durch die Partie.
+      </Panel>
+    );
   }
   const info = CLASS_INFO[move.cls];
   const isGood = ["brilliant", "great", "best", "excellent", "good", "forced"].includes(move.cls);
   return (
-    <div className="rounded-xl bg-panel p-4">
-      <div className="flex items-center gap-2">
+    <Panel className="p-4">
+      <div className="flex items-center gap-2.5">
         <ClassPill cls={move.cls} />
-        <span className="font-bold" style={{ color: info.color }}>
-          {moveLabel(move.ply)} {move.san}: {info.label}
-        </span>
-        <span className="ml-auto font-mono text-sm text-muted">{formatEval(move.evalAfter)}</span>
+        <p className="font-semibold">
+          <span className="font-mono">
+            {moveLabel(move.ply)} {move.san}
+          </span>{" "}
+          <span style={{ color: info.color }}>{info.label}</span>
+        </p>
+        <span className="tabular ml-auto font-mono text-[14px] text-muted">{formatEval(move.evalAfter)}</span>
       </div>
 
       {!isGood && move.bestSan && (
-        <p className="mt-2 text-sm">
-          Besser war <span className="font-bold text-accent">{move.bestSan}</span>
-          {move.bestLineSan.length > 1 && <span className="text-muted"> ({move.bestLineSan.join(" ")})</span>}
+        <p className="mt-3 text-[15px]">
+          Besser war <span className="font-mono font-semibold">{move.bestSan}</span>
+          {move.bestLineSan.length > 1 && (
+            <span className="font-mono text-[13px] text-muted"> {move.bestLineSan.join(" ")}</span>
+          )}
         </p>
       )}
       {isGood && move.cls !== "best" && move.bestSan && move.bestSan !== move.san && (
-        <p className="mt-2 text-sm text-muted">Engine-Zug: {move.bestSan}</p>
+        <p className="mt-3 text-[14px] text-muted">
+          Engine-Zug: <span className="font-mono">{move.bestSan}</span>
+        </p>
       )}
       {opponentBestLine && opponentBestLine.length > 0 && (
-        <p className="mt-1 text-xs text-muted">Danach erwartet: {opponentBestLine.join(" ")}</p>
+        <p className="mt-1 text-[13px] text-muted">
+          Danach erwartet: <span className="font-mono">{opponentBestLine.join(" ")}</span>
+        </p>
       )}
 
       {text ? (
-        <div className="mt-3 space-y-2 text-sm leading-relaxed">
+        <div className="mt-4 border-t border-line pt-4 text-[15px] leading-relaxed">
           <p>{text.text}</p>
           {text.tip && (
-            <p className="rounded-lg bg-panel-2 p-2.5">
-              <span className="font-semibold text-gold">Tipp: </span>
+            <p className="mt-3 text-muted">
+              <span className="font-semibold text-ink">Tipp. </span>
               {text.tip}
             </p>
           )}
         </div>
       ) : loading ? (
-        <p className="mt-3 animate-pulse text-sm text-muted">Erklärung wird geschrieben…</p>
+        <p className="mt-4 animate-pulse text-[15px] text-muted">Erklärung wird geschrieben...</p>
       ) : (
-        <button onClick={onExplain} className="mt-3 w-full rounded-lg bg-panel-2 py-2.5 text-sm font-semibold">
-          Warum? Erklär mir den Zug
-        </button>
+        <Button onClick={onExplain} className="mt-4 w-full">
+          <IconSpark size={18} /> Warum? Erklär mir den Zug
+        </Button>
       )}
-    </div>
+    </Panel>
   );
 }
 
@@ -509,7 +543,7 @@ function MoveList({ moves, ply, onSelect }: { moves: MoveAnalysis[]; ply: number
     m ? (
       <button
         onClick={() => onSelect(m.ply)}
-        className={`flex flex-1 items-center gap-1.5 rounded px-2 py-1.5 text-left ${m.ply === ply ? "bg-line" : ""}`}
+        className={`flex flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left ${m.ply === ply ? "bg-elevated" : "hover:bg-surface-2"}`}
       >
         <ClassPill cls={m.cls} />
         <span className="font-mono">{m.san}</span>
@@ -518,14 +552,14 @@ function MoveList({ moves, ply, onSelect }: { moves: MoveAnalysis[]; ply: number
       <span className="flex-1" />
     );
   return (
-    <div className="max-h-80 overflow-y-auto rounded-xl bg-panel p-2 text-sm">
+    <Panel className="max-h-96 overflow-y-auto p-2 text-[14px]">
       {rows.map(([w, b], i) => (
         <div key={i} className="flex items-center gap-1">
-          <span className="w-8 text-right text-muted">{i + 1}.</span>
+          <span className="tabular w-8 text-right font-mono text-muted">{i + 1}.</span>
           {cell(w)}
           {cell(b)}
         </div>
       ))}
-    </div>
+    </Panel>
   );
 }

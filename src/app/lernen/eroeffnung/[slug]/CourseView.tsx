@@ -1,74 +1,135 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Board } from "@/components/Board";
+import { BoardLayout, Button, IconButton, PageHeader, Panel, Section, Toggle } from "@/components/ui";
+import { IconCheck, IconChevronLeft, IconChevronRight, IconFirst, IconWarning } from "@/components/icons";
 import { courseBySlug } from "@/content";
 import type { Course, OpeningLine } from "@/content/types";
 import { db } from "@/lib/db";
+import { useMyOpenings } from "@/lib/myOpenings";
 
 export function CourseView({ slug }: { slug: string }) {
   const course = courseBySlug(slug)!;
-  const [active, setActive] = useState<{ line: OpeningLine; mode: "view" | "train" } | null>(null);
-  const done = useLiveQuery(async () => new Set((await db.lessons.toArray()).filter((l) => l.done).map((l) => l.id)), []);
+  const [active, setActive] = useState<{ line: OpeningLine; mode: "view" | "train"; key: number } | null>(null);
+  const done = useLiveQuery(
+    async () => new Set((await db.lessons.toArray()).filter((l) => l.done).map((l) => l.id)),
+    [],
+  );
+  const [mine, toggleMine] = useMyOpenings();
 
   if (active) {
-    return <LinePlayer course={course} line={active.line} mode={active.mode} onBack={() => setActive(null)} />;
+    return (
+      <LinePlayer
+        key={active.key}
+        course={course}
+        line={active.line}
+        mode={active.mode}
+        onBack={() => setActive(null)}
+        onRestart={() => setActive({ ...active, key: active.key + 1 })}
+      />
+    );
   }
 
   return (
-    <div className="safe-top space-y-4 px-4 pb-4">
-      <Link href="/lernen" className="text-sm text-muted">
-        ‹ Lernen
-      </Link>
-      <div>
-        <h1 className="text-2xl font-bold">{course.name}</h1>
-        <p className="text-sm text-muted">
-          Du spielst {course.side === "w" ? "Weiß" : "Schwarz"} · {course.tagline}
-        </p>
+    <div className="max-w-4xl">
+      <PageHeader
+        title={course.name}
+        subtitle={`Du spielst ${course.side === "w" ? "Weiß" : "Schwarz"}. ${course.tagline}`}
+        back={{ href: "/lernen", label: "Lernen" }}
+      />
+
+      <div className="grid gap-x-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div>
+          <p className="mb-6 text-[16px] leading-relaxed">{course.about}</p>
+          <Section title="Varianten">
+            <Panel className="divide-y divide-line overflow-hidden">
+              {course.lines.map((line) => {
+                const trap = line.kind === "trap";
+                const isDone = done?.has(line.id);
+                return (
+                  <div key={line.id} className="p-4">
+                    <div className="flex items-start gap-3">
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                          trap ? "bg-coral/15 text-coral" : isDone ? "bg-seal text-white" : "bg-surface-2 text-muted"
+                        }`}
+                      >
+                        {trap ? (
+                          <IconWarning size={15} />
+                        ) : isDone ? (
+                          <IconCheck size={15} strokeWidth={2.5} />
+                        ) : (
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        )}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">{line.name}</p>
+                        {line.intro && <p className="mt-1 text-[14px] leading-snug text-muted">{line.intro}</p>}
+                        <div className="mt-3 flex gap-2">
+                          <Button size="sm" onClick={() => setActive({ line, mode: "view", key: Date.now() })}>
+                            Ansehen
+                          </Button>
+                          {!trap && (
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              onClick={() => setActive({ line, mode: "train", key: Date.now() })}
+                            >
+                              Üben
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </Panel>
+          </Section>
+        </div>
+
+        <div className="lg:pt-1">
+          <Section title="Die wichtigsten Ideen">
+            <Panel className="p-4">
+              <ol className="space-y-3 text-[15px] leading-snug">
+                {course.plans.map((p, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="tabular w-4 shrink-0 font-mono text-[13px] leading-[1.45rem] text-muted">{i + 1}</span>
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          </Section>
+          <Panel>
+            <Toggle
+              label="Gehört zu meinen Eröffnungen"
+              checked={!!mine?.includes(course.slug)}
+              onChange={(v) => toggleMine(course.slug, v)}
+            />
+          </Panel>
+        </div>
       </div>
-      <p className="text-sm leading-relaxed">{course.about}</p>
-
-      <section className="rounded-xl bg-panel p-4">
-        <h2 className="mb-2 font-bold">Die wichtigsten Ideen</h2>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
-          {course.plans.map((p, i) => (
-            <li key={i}>{p}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="font-bold">Varianten</h2>
-        {course.lines.map((line) => (
-          <div key={line.id} className={`rounded-xl p-4 ${line.kind === "trap" ? "bg-[#3a2a1d]" : "bg-panel"}`}>
-            <div className="flex items-start gap-2">
-              <span>{line.kind === "trap" ? "⚠️" : done?.has(line.id) ? "✅" : "♟"}</span>
-              <div className="flex-1">
-                <div className="font-semibold">{line.name}</div>
-                {line.intro && <p className="mt-1 text-sm text-muted">{line.intro}</p>}
-              </div>
-            </div>
-            <div className="mt-3 flex gap-2">
-              <button onClick={() => setActive({ line, mode: "view" })} className="flex-1 rounded-lg bg-panel-2 py-2.5 text-sm font-semibold">
-                Ansehen
-              </button>
-              {line.kind !== "trap" && (
-                <button onClick={() => setActive({ line, mode: "train" })} className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white">
-                  Üben
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </section>
     </div>
   );
 }
 
-function LinePlayer({ course, line, mode, onBack }: { course: Course; line: OpeningLine; mode: "view" | "train"; onBack: () => void }) {
+function LinePlayer({
+  course,
+  line,
+  mode,
+  onBack,
+  onRestart,
+}: {
+  course: Course;
+  line: OpeningLine;
+  mode: "view" | "train";
+  onBack: () => void;
+  onRestart: () => void;
+}) {
   const positions = useMemo(() => {
     const chess = new Chess();
     const out = [{ fen: chess.fen(), from: "", to: "" }];
@@ -98,6 +159,16 @@ function LinePlayer({ course, line, mode, onBack }: { course: Course; line: Open
     }
   }, [finished, mode, line.id, mistakes]);
 
+  useEffect(() => {
+    if (mode !== "view") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") setIdx((i) => Math.min(line.steps.length, i + 1));
+      if (e.key === "ArrowLeft") setIdx((i) => Math.max(0, i - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode, line.steps.length]);
+
   const step = idx > 0 ? line.steps[idx - 1] : null;
   const cur = positions[idx];
 
@@ -122,75 +193,97 @@ function LinePlayer({ course, line, mode, onBack }: { course: Course; line: Open
   };
 
   return (
-    <div className="safe-top px-3 pb-4">
-      <div className="mb-2 flex items-center justify-between">
-        <button onClick={onBack} className="text-sm text-muted">
-          ‹ {course.name}
-        </button>
-        <span className="text-xs text-muted">
-          {mode === "train" ? "Üben" : "Ansehen"} · {idx}/{line.steps.length}
-        </span>
-      </div>
-      <h2 className="mb-2 font-bold">{line.name}</h2>
-      <Board
-        id={`line-${line.id}`}
-        fen={cur.fen}
-        orientation={course.side === "w" ? "white" : "black"}
-        highlight={cur.from ? { from: cur.from, to: cur.to } : null}
-        onMove={mode === "train" ? onMove : undefined}
+    <div>
+      <PageHeader
+        title={line.name}
+        subtitle={mode === "train" ? "Üben: spiel die Züge deiner Seite" : "Ansehen: Zug für Zug erklärt"}
+        back={{ onClick: onBack, label: course.name }}
       />
+      <BoardLayout
+        board={
+          <Board
+            id={`line-${line.id}`}
+            fen={cur.fen}
+            orientation={course.side === "w" ? "white" : "black"}
+            highlight={cur.from ? { from: cur.from, to: cur.to } : null}
+            onMove={mode === "train" ? onMove : undefined}
+          />
+        }
+        panel={
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
+                <div
+                  className="h-full rounded-full bg-seal transition-[width]"
+                  style={{ width: `${(idx / line.steps.length) * 100}%` }}
+                />
+              </div>
+              <span className="tabular font-mono text-[13px] text-muted">
+                {idx}/{line.steps.length}
+              </span>
+            </div>
 
-      <div className="mt-3 min-h-28 rounded-xl bg-panel p-4 text-sm leading-relaxed">
-        {mode === "train" && !finished && learnerTurn(idx) && (
-          <p className="mb-2 font-semibold text-accent">Du bist am Zug. Spiel den Zug der Variante.</p>
-        )}
-        {wrong && <p className="mb-2 text-[#ff9c90]">{wrong}</p>}
-        {step ? (
-          <>
-            <p className="font-bold">
-              {Math.ceil(idx / 2)}
-              {idx % 2 === 1 ? "." : "..."} {step.san}
-            </p>
-            {step.note && <p className="mt-1">{step.note}</p>}
-          </>
-        ) : (
-          <p className="text-muted">{line.intro || "Ausgangsstellung."}</p>
-        )}
-        {finished && mode === "train" && (
-          <p className="mt-3 font-semibold text-accent">
-            {mistakes === 0 ? "Perfekt, ohne Fehler!" : `Geschafft mit ${mistakes} Fehler${mistakes === 1 ? "" : "n"}.`}
-            {mistakes > 1 && " Wiederhole die Variante, bis sie sitzt."}
-          </p>
-        )}
-      </div>
+            <Panel className="min-h-36 p-4 text-[15px] leading-relaxed">
+              {mode === "train" && !finished && learnerTurn(idx) && (
+                <p className="mb-2 font-semibold">Du bist am Zug.</p>
+              )}
+              {wrong && <p className="mb-2 text-bad">{wrong}</p>}
+              {step ? (
+                <>
+                  <p className="font-mono text-[17px] font-semibold">
+                    {Math.ceil(idx / 2)}
+                    {idx % 2 === 1 ? "." : "..."} {step.san}
+                  </p>
+                  {step.note && <p className="mt-1.5">{step.note}</p>}
+                </>
+              ) : (
+                <p className="text-muted">{line.intro || "Ausgangsstellung."}</p>
+              )}
+              {finished && mode === "train" && (
+                <p className="mt-3 border-t border-line pt-3 font-semibold">
+                  {mistakes === 0 ? "Perfekt, ohne Fehler." : `Geschafft mit ${mistakes} Fehler${mistakes === 1 ? "" : "n"}.`}
+                  {mistakes > 1 && <span className="font-normal text-muted"> Wiederhole die Variante, bis sie sitzt.</span>}
+                </p>
+              )}
+            </Panel>
 
-      <div className="mt-2 flex gap-1">
-        <button onClick={() => { setIdx(0); setWrong(null); setMistakes(0); }} className="flex-1 rounded-lg bg-panel-2 py-3">
-          ⏮
-        </button>
-        {mode === "view" ? (
-          <>
-            <button onClick={() => setIdx(Math.max(0, idx - 1))} className="flex-1 rounded-lg bg-panel-2 py-3">
-              ◀
-            </button>
-            <button onClick={() => setIdx(Math.min(line.steps.length, idx + 1))} className="flex-[2] rounded-lg bg-accent py-3 font-bold text-white">
-              Weiter ▶
-            </button>
-          </>
-        ) : (
-          <button
-            onClick={() => {
-              if (!finished && learnerTurn(idx)) {
-                setMistakes((n) => n + 1);
-                setIdx(idx + 1);
-              }
-            }}
-            className="flex-[2] rounded-lg bg-panel-2 py-3 text-sm"
-          >
-            Zug zeigen
-          </button>
-        )}
-      </div>
+            {mode === "view" ? (
+              <div className="flex gap-2">
+                <IconButton label="Zum Anfang" onClick={() => setIdx(0)} disabled={idx === 0}>
+                  <IconFirst />
+                </IconButton>
+                <IconButton label="Zug zurück" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
+                  <IconChevronLeft />
+                </IconButton>
+                <Button
+                  variant="primary"
+                  className="flex-1"
+                  onClick={() => setIdx(Math.min(line.steps.length, idx + 1))}
+                  disabled={finished}
+                >
+                  Weiter <IconChevronRight size={18} />
+                </Button>
+              </div>
+            ) : finished ? (
+              <Button className="w-full" onClick={onRestart}>
+                Nochmal üben
+              </Button>
+            ) : (
+              <Button
+                className="w-full"
+                onClick={() => {
+                  if (learnerTurn(idx)) {
+                    setMistakes((n) => n + 1);
+                    setIdx(idx + 1);
+                  }
+                }}
+              >
+                Zug zeigen
+              </Button>
+            )}
+          </div>
+        }
+      />
     </div>
   );
 }

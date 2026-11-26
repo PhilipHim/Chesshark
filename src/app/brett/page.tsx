@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { FreeBoard } from "./FreeBoard";
+import { PlayView } from "./PlayView";
 
-export default function BoardPage() {
+export default function PlayPage() {
   return (
     <Suspense fallback={null}>
-      <FreeBoard />
+      <PlayView />
     </Suspense>
   );
 }

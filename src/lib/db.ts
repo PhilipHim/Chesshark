@@ -71,6 +71,9 @@ export type PuzzleAttempt = {
 
 export type LessonProgress = { id: string; done: boolean; at: number };
 
+/** Stars per level of one puzzle theme, index 0 = level 1. 0 means not passed yet. */
+export type ThemeProgress = { theme: string; stars: number[]; updatedAt: number };
+
 class ChesserDB extends Dexie {
   games!: EntityTable<GameRecord, "id">;
   analyses!: EntityTable<AnalysisRecord, "gameId">;
@@ -78,6 +81,7 @@ class ChesserDB extends Dexie {
   settings!: EntityTable<SettingRecord, "key">;
   puzzleAttempts!: EntityTable<PuzzleAttempt, "id">;
   lessons!: EntityTable<LessonProgress, "id">;
+  themeProgress!: EntityTable<ThemeProgress, "theme">;
 
   constructor() {
     super("chesser");
@@ -89,6 +93,7 @@ class ChesserDB extends Dexie {
       puzzleAttempts: "++id, puzzleId, at",
       lessons: "id",
     });
+    this.version(2).stores({ themeProgress: "theme, updatedAt" });
   }
 }
 

@@ -17,8 +17,10 @@ type Props = {
   id?: string;
 };
 
-const LIGHT = "#ebecd0";
-const DARK = "#779556";
+const LIGHT = "#e4eaf0";
+const DARK = "#6f8ca4";
+const LAST_MOVE = "rgba(255, 212, 92, 0.55)";
+const SELECTED = "rgba(255, 111, 97, 0.5)";
 
 export function Board({ fen, orientation = "white", arrows = [], highlight, badge, onMove, id = "board" }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -34,15 +36,15 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
 
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (highlight) {
-    const c = highlight.color ?? "rgba(255, 255, 51, 0.45)";
+    const c = highlight.color ?? LAST_MOVE;
     squareStyles[highlight.from] = { background: c };
     squareStyles[highlight.to] = { background: c };
   }
-  if (selected) squareStyles[selected] = { background: "rgba(255, 255, 51, 0.55)" };
+  if (selected) squareStyles[selected] = { background: SELECTED };
   for (const t of targets) {
     squareStyles[t] = {
       ...squareStyles[t],
-      backgroundImage: "radial-gradient(circle, rgba(0,0,0,.22) 24%, transparent 26%)",
+      backgroundImage: "radial-gradient(circle, rgba(11,27,46,.28) 22%, transparent 24%)",
     };
   }
 
@@ -65,7 +67,7 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
     animationDurationInMs: 180,
     lightSquareStyle: { backgroundColor: LIGHT },
     darkSquareStyle: { backgroundColor: DARK },
-    boardStyle: { borderRadius: 6, overflow: "hidden" },
+    boardStyle: { borderRadius: 10, overflow: "hidden", boxShadow: "0 10px 30px rgba(3, 10, 20, 0.45)" },
     squareStyles,
     clearArrowsOnPositionChange: true,
     canDragPiece: ({ piece }) => !!onMove && piece.pieceType[0] === fen.split(" ")[1],
@@ -86,7 +88,7 @@ export function Board({ fen, orientation = "white", arrows = [], highlight, badg
       else setSelected(null);
     },
     squareRenderer: ({ square, children }) => (
-      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div style={{ position: "relative", width: "100%", height: "100%", ...squareStyles[square] }}>
         {children}
         {badge && badge.square === square && (
           <span

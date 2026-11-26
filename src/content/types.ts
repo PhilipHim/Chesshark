@@ -17,7 +17,6 @@ export type Course = {
   slug: string;
   name: string;
   side: "w" | "b";
-  mine?: boolean;
   tagline: string;
   about: string;
   plans: string[];

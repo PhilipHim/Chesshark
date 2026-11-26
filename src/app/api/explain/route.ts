@@ -28,7 +28,7 @@ type GameRequest = {
 
 type MoveRequest = { kind: "move"; userColor: "Weiß" | "Schwarz" | null; moves: string; moment: Moment };
 
-type PuzzleRequest = { kind: "puzzle"; fen: string; toMove: "Weiß" | "Schwarz"; solution: string[]; themes: string };
+type PuzzleRequest = { kind: "puzzle"; fen: string; toMove: "Weiß" | "Schwarz"; solution: string[]; themes: string; lang?: "de" | "en" };
 
 type Body = GameRequest | MoveRequest | PuzzleRequest;
 
@@ -113,7 +113,8 @@ Erkläre ausführlich, aber verständlich:
 Lösung (abwechselnd ${body.toMove} und Gegner): ${body.solution.join(" ")}.
 Themen laut Datenbank: ${body.themes}.
 "text": Erkläre in 2 bis 4 Sätzen, warum die Lösung funktioniert und welches Motiv dahinter steckt.
-"tip": ein Satz, woran man so ein Motiv in Zukunft erkennt.`;
+"tip": ein Satz, woran man so ein Motiv in Zukunft erkennt.
+${body.lang === "en" ? "WICHTIG: Antworte ausnahmsweise auf Englisch, in einfachem, klarem Englisch." : ""}`;
       const data = await generateJson(prompt, {
         type: "object",
         properties: { text: { type: "string" }, tip: { type: "string" } },

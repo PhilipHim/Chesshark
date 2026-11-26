@@ -111,12 +111,18 @@ export async function explainMove(game: GameRecord, a: AnalysisRecord, m: MoveAn
   return res;
 }
 
-export async function explainPuzzle(fen: string, solutionSan: string[], themes: string): Promise<MoveExplanation> {
+export async function explainPuzzle(
+  fen: string,
+  solutionSan: string[],
+  themes: string,
+  lang: "de" | "en" = "de",
+): Promise<MoveExplanation> {
   return post<MoveExplanation>({
     kind: "puzzle",
     fen,
     toMove: fen.split(" ")[1] === "w" ? "Weiß" : "Schwarz",
     solution: solutionSan,
     themes,
+    lang,
   });
 }
