@@ -1,0 +1,103 @@
+"use client";
+
+import Dexie, { type EntityTable } from "dexie";
+import type { MoveClass } from "./classify";
+
+export type GameRecord = {
+  id: string;
+  source: "chesscom" | "pgn";
+  pgn: string;
+  white: string;
+  black: string;
+  whiteElo?: number;
+  blackElo?: number;
+  result: string;
+  endTime: number;
+  timeClass?: string;
+  userColor: "w" | "b" | null;
+  opening?: string;
+  url?: string;
+};
+
+export type MoveAnalysis = {
+  ply: number;
+  san: string;
+  uci: string;
+  color: "w" | "b";
+  fenBefore: string;
+  fenAfter: string;
+  /** White-POV centipawns after the move (mates mapped to ±10000) */
+  evalAfter: number;
+  mateAfter: number | null;
+  bestUci: string | null;
+  bestSan: string | null;
+  bestLineSan: string[];
+  /** Engine continuation after the played move */
+  replyLineSan: string[];
+  cls: MoveClass;
+  winBefore: number;
+  winAfter: number;
+  accuracy: number;
+};
+
+export type AnalysisRecord = {
+  gameId: string;
+  version: number;
+  startEval: number;
+  moves: MoveAnalysis[];
+  accuracy: { w: number; b: number };
+  createdAt: number;
+};
+
+export type MoveExplanation = { text: string; tip?: string };
+
+export type ExplanationRecord = {
+  gameId: string;
+  summary: string;
+  lessons: string[];
+  moves: Record<number, MoveExplanation>;
+  createdAt: number;
+};
+
+export type SettingRecord = { key: string; value: string };
+
+export type PuzzleAttempt = {
+  id?: number;
+  puzzleId: string;
+  success: boolean;
+  ratingAfter: number;
+  at: number;
+};
+
+export type LessonProgress = { id: string; done: boolean; at: number };
+
+class ChesserDB extends Dexie {
+  games!: EntityTable<GameRecord, "id">;
+  analyses!: EntityTable<AnalysisRecord, "gameId">;
+  explanations!: EntityTable<ExplanationRecord, "gameId">;
+  settings!: EntityTable<SettingRecord, "key">;
+  puzzleAttempts!: EntityTable<PuzzleAttempt, "id">;
+  lessons!: EntityTable<LessonProgress, "id">;
+
+  constructor() {
+    super("chesser");
+    this.version(1).stores({
+      games: "id, endTime, source",
+      analyses: "gameId",
+      explanations: "gameId",
+      settings: "key",
+      puzzleAttempts: "++id, puzzleId, at",
+      lessons: "id",
+    });
+  }
+}
+
+export const db = new ChesserDB();
+
+export async function getSetting(key: string): Promise<string | undefined> {
+  return (await db.settings.get(key))?.value;
+}
+
+export async function setSetting(key: string, value: string) {
+  await db.settings.put({ key, value });
+}
