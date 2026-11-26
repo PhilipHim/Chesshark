@@ -2,6 +2,9 @@
 
 import Dexie, { type EntityTable } from "dexie";
 import type { MoveClass } from "./classify";
+import { initPending, markChanged } from "./pending";
+import { readUser } from "./session";
+import { SYNC_TABLES } from "./syncTables";
 
 export type GameRecord = {
   id: string;
@@ -62,7 +65,7 @@ export type ExplanationRecord = {
 export type SettingRecord = { key: string; value: string };
 
 export type PuzzleAttempt = {
-  id?: number;
+  id: string;
   puzzleId: string;
   success: boolean;
   ratingAfter: number;
@@ -74,7 +77,7 @@ export type LessonProgress = { id: string; done: boolean; at: number };
 /** Stars per level of one puzzle theme, index 0 = level 1. 0 means not passed yet. */
 export type ThemeProgress = { theme: string; stars: number[]; updatedAt: number };
 
-class ChesserDB extends Dexie {
+class ChessharkDB extends Dexie {
   games!: EntityTable<GameRecord, "id">;
   analyses!: EntityTable<AnalysisRecord, "gameId">;
   explanations!: EntityTable<ExplanationRecord, "gameId">;
@@ -83,24 +86,54 @@ class ChesserDB extends Dexie {
   lessons!: EntityTable<LessonProgress, "id">;
   themeProgress!: EntityTable<ThemeProgress, "theme">;
 
-  constructor() {
-    super("chesser");
+  constructor(name: string) {
+    super(name);
     this.version(1).stores({
       games: "id, endTime, source",
       analyses: "gameId",
       explanations: "gameId",
       settings: "key",
-      puzzleAttempts: "++id, puzzleId, at",
+      puzzleAttempts: "id, puzzleId, at",
       lessons: "id",
+      themeProgress: "theme, updatedAt",
     });
-    this.version(2).stores({ themeProgress: "theme, updatedAt" });
-    this.version(3)
-      .stores({})
-      .upgrade((tx) => tx.table("explanations").clear());
   }
 }
 
-export const db = new ChesserDB();
+/** Transactions tagged this way come from the server and must not be pushed back. */
+export const FROM_SERVER = Symbol("fromServer");
+
+function trackChanges(d: ChessharkDB) {
+  for (const tbl of SYNC_TABLES) {
+    const table = d.table(tbl);
+    const skip = (trans: unknown) => Boolean((trans as Record<symbol, boolean>)[FROM_SERVER]);
+    table.hook("creating", function (primKey, _obj, trans) {
+      if (skip(trans)) return;
+      this.onsuccess = (key) => markChanged(tbl, key ?? primKey);
+    });
+    table.hook("updating", function (_mods, primKey, _obj, trans) {
+      if (skip(trans)) return;
+      this.onsuccess = () => markChanged(tbl, primKey);
+    });
+    table.hook("deleting", function (primKey, _obj, trans) {
+      if (skip(trans)) return;
+      this.onsuccess = () => markChanged(tbl, primKey);
+    });
+  }
+}
+
+function openDb() {
+  const user = readUser();
+  if (typeof window !== "undefined") void Dexie.delete("chesser");
+  const d = new ChessharkDB(user ? `chesshark-${user.id}` : "chesshark-guest");
+  if (user) {
+    initPending(user.id);
+    trackChanges(d);
+  }
+  return d;
+}
+
+export const db = openDb();
 
 export async function getSetting(key: string): Promise<string | undefined> {
   return (await db.settings.get(key))?.value;

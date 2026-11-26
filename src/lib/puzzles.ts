@@ -141,7 +141,7 @@ export async function mistakePuzzles(): Promise<Puzzle[]> {
 
 /** Records one attempt and keeps the day streak. */
 export async function recordAttempt(p: Puzzle, success: boolean): Promise<void> {
-  await db.puzzleAttempts.add({ puzzleId: p.id, success, ratingAfter: 0, at: Date.now() });
+  await db.puzzleAttempts.add({ id: crypto.randomUUID(), puzzleId: p.id, success, ratingAfter: 0, at: Date.now() });
   const today = new Date().toDateString();
   const last = await getSetting("streakDay");
   if (last !== today) {

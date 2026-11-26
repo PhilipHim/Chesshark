@@ -7,6 +7,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { db, setSetting, type GameRecord } from "@/lib/db";
 import { importPgn, syncChessCom } from "@/lib/games";
+import { claimChessCom } from "@/lib/account";
+import { useFirstSync } from "@/lib/sync";
 import { Button, PageHeader, Panel } from "@/components/ui";
 import { IconChevronRight, IconPlus, IconRefresh } from "@/components/icons";
 
@@ -34,6 +36,7 @@ export default function GamesPage() {
   const [syncing, setSyncing] = useState(false);
   const [showPaste, setShowPaste] = useState(false);
   const autoSynced = useRef(false);
+  const firstSynced = useFirstSync();
 
   const sync = async (months?: number) => {
     setSyncing(true);
@@ -55,7 +58,12 @@ export default function GamesPage() {
     }
   }, [user]);
 
-  if (loaded && !user) return <Onboarding />;
+  if (loaded && !user)
+    return firstSynced ? (
+      <Onboarding />
+    ) : (
+      <p className="flex min-h-[60dvh] items-center justify-center text-muted">Loading your data...</p>
+    );
 
   return (
     <div>
@@ -140,10 +148,11 @@ function Onboarding() {
     setBusy(true);
     setError(null);
     try {
+      await claimChessCom(n);
       await setSetting("chesscomUser", n);
       await syncChessCom();
     } catch (e) {
-      await db.settings.delete("chesscomUser");
+      if (await db.settings.get("chesscomUser")) await db.settings.delete("chesscomUser");
       setError((e as Error).message);
     } finally {
       setBusy(false);

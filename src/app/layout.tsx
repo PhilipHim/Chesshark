@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
 import { AppNav } from "@/components/AppNav";
+import { AuthGate } from "@/components/AuthGate";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
@@ -33,10 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} ${geistMono.variable} h-full`}>
       <body className="min-h-full font-sans text-[16px]">
-        <AppNav />
-        <main className="min-h-dvh px-4 pb-28 md:pb-12 md:pl-[calc(5rem+2rem)] md:pr-8 lg:pl-[calc(15rem+3rem)] lg:pr-12">
-          <div className="mx-auto w-full max-w-[1180px]">{children}</div>
-        </main>
+        <AuthGate>
+          <AppNav />
+          <main className="min-h-dvh px-4 pb-28 md:pb-12 md:pl-[calc(5rem+2rem)] md:pr-8 lg:pl-[calc(15rem+3rem)] lg:pr-12">
+            <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+          </main>
+        </AuthGate>
         <ServiceWorker />
       </body>
     </html>

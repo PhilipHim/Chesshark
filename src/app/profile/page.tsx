@@ -7,6 +7,9 @@ import { syncChessCom } from "@/lib/games";
 import { DEPTHS, type DepthKey } from "@/lib/analyze";
 import { Button, PageHeader, Panel, Section } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
+import { claimChessCom, signOut } from "@/lib/account";
+import { markCleared } from "@/lib/pending";
+import { useLocalUser } from "@/lib/session";
 
 const DEPTH_LABEL: Record<DepthKey, { name: string; detail: string }> = {
   schnell: { name: "Fast", detail: "Depth 12. Good for a first look." },
@@ -18,6 +21,7 @@ export default function SettingsPage() {
   const [name, setName] = useState("");
   const [depth, setDepth] = useState<DepthKey>("normal");
   const [msg, setMsg] = useState<string | null>(null);
+  const account = useLocalUser();
   const games = useLiveQuery(() => db.games.count(), []);
   const analyses = useLiveQuery(() => db.analyses.count(), []);
   const solved = useLiveQuery(() => db.puzzleAttempts.filter((a) => a.success).count(), []);
@@ -41,11 +45,12 @@ export default function SettingsPage() {
   const saveUser = async () => {
     const n = name.trim();
     if (!n) return;
-    const prev = await getSetting("chesscomUser");
-    if (prev?.toLowerCase() !== n.toLowerCase()) await setSetting("fetchedArchives", "[]");
-    await setSetting("chesscomUser", n);
     setMsg("Loading games...");
     try {
+      await claimChessCom(n);
+      const prev = await getSetting("chesscomUser");
+      if (prev?.toLowerCase() !== n.toLowerCase()) await setSetting("fetchedArchives", "[]");
+      await setSetting("chesscomUser", n);
       const added = await syncChessCom();
       setMsg(`Saved. ${added} new games loaded.`);
     } catch (e) {
@@ -63,6 +68,18 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl">
       <PageHeader title="Profile" />
+
+      <Section title="Account">
+        <Panel className="flex items-center gap-3 p-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{account?.name}</p>
+            <p className="truncate text-[14px] text-muted">{account?.email}</p>
+          </div>
+          <Button size="sm" onClick={() => void signOut()}>
+            Switch profile
+          </Button>
+        </Panel>
+      </Section>
 
       <Section title="chess.com">
         <Panel className="p-4">
@@ -128,6 +145,7 @@ export default function SettingsPage() {
           if (!confirm("Delete all analyses and explanations? Games and puzzle progress stay.")) return;
           await db.analyses.clear();
           await db.explanations.clear();
+          markCleared(["analyses", "explanations"]);
           setMsg("Analyses deleted.");
         }}
       >
