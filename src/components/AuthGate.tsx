@@ -58,9 +58,7 @@ function SignIn() {
   return (
     <main className="flex min-h-dvh items-center px-4">
       <form onSubmit={submit} className="mx-auto w-full max-w-sm">
-        <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-coral">
-          <Image src="/shark.png" alt="" width={44} height={37} priority />
-        </span>
+        <Image src="/shark.png" alt="" width={92} height={84} priority />
         <h1 className="mt-6 text-[32px] font-bold leading-tight tracking-tight">Chesshark</h1>
         <div className="mt-6">
           <Segmented

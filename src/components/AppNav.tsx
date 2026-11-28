@@ -16,9 +16,7 @@ const TABS = [
 function Logo({ compact }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5 px-2" aria-label="Chesshark">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-coral">
-        <Image src="/shark.png" alt="" width={26} height={22} priority />
-      </span>
+      <Image src="/shark.png" alt="" width={40} height={37} priority />
       {!compact && <span className="text-[19px] font-bold tracking-tight">Chesshark</span>}
     </Link>
   );

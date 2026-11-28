@@ -162,9 +162,7 @@ function Onboarding() {
   return (
     <div className="flex min-h-[85dvh] items-center">
       <div className="mx-auto w-full max-w-md">
-        <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-coral">
-          <Image src="/shark.png" alt="" width={44} height={37} />
-        </span>
+        <Image src="/shark.png" alt="" width={92} height={84} />
         <h1 className="mt-6 text-[32px] font-bold leading-tight tracking-tight">Your chess.com name</h1>
         <label className="sr-only" htmlFor="cc-user">
           chess.com username
