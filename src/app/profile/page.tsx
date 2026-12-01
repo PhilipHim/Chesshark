@@ -11,10 +11,10 @@ import { claimChessCom, signOut } from "@/lib/account";
 import { markCleared } from "@/lib/pending";
 import { useLocalUser } from "@/lib/session";
 
-const DEPTH_LABEL: Record<DepthKey, { name: string; detail: string }> = {
-  schnell: { name: "Fast", detail: "Depth 12. Good for a first look." },
-  normal: { name: "Normal", detail: "Depth 16. The best balance." },
-  gruendlich: { name: "Deep", detail: "Depth 20. More precise, takes much longer." },
+const DEPTH_LABEL: Record<DepthKey, { name: string }> = {
+  schnell: { name: "Fast" },
+  normal: { name: "Normal" },
+  gruendlich: { name: "Deep" },
 };
 
 export default function SettingsPage() {

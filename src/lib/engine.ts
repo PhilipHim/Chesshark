@@ -63,9 +63,9 @@ class StockfishEngine {
     return new Promise((resolve, reject) => {
       this.queue.push({
         fen,
-        depth: opts.depth ?? 16,
-        movetime: opts.movetime ?? 1500,
-        multiPv: opts.multiPv ?? 2,
+        depth: opts.depth ?? 12,
+        movetime: opts.movetime ?? 70,
+        multiPv: opts.multiPv ?? 1,
         onInfo: opts.onInfo,
         resolve,
         reject,

@@ -7,10 +7,12 @@ import { db, type AnalysisRecord, type MoveAnalysis } from "./db";
 
 export const ANALYSIS_VERSION = 2;
 
+// movetime is the hard cap per position. Depth only lets quiet positions finish sooner.
+// Normal on a 60-move game is about 8 seconds, not minutes.
 export const DEPTHS = {
-  schnell: { depth: 12, movetime: 600 },
-  normal: { depth: 16, movetime: 1500 },
-  gruendlich: { depth: 20, movetime: 3500 },
+  schnell: { depth: 10, movetime: 40 },
+  normal: { depth: 12, movetime: 70 },
+  gruendlich: { depth: 15, movetime: 160 },
 } as const;
 export type DepthKey = keyof typeof DEPTHS;
 
@@ -113,11 +115,43 @@ export async function analyzeGame(
   const engine = getEngine();
   const { depth, movetime } = DEPTHS[depthKey];
 
-  const evals: PositionEval[] = [];
+  const evals: (PositionEval | undefined)[] = new Array(fens.length);
+  const jobs: number[] = [];
   for (let i = 0; i < fens.length; i++) {
-    const t = terminalEval(fens[i]);
-    evals.push(t ?? (await engine.analyse(fens[i], { depth, movetime, multiPv: 2 })));
-    onProgress(i + 1, fens.length);
+    const terminal = terminalEval(fens[i]);
+    if (terminal) {
+      evals[i] = terminal;
+      continue;
+    }
+    // One legal move: its value is the value of the position it leads to.
+    let forced = false;
+    try {
+      forced = new Chess(fens[i]).moves().length === 1 && i < fens.length - 1;
+    } catch {
+      forced = false;
+    }
+    if (!forced) jobs.push(i);
+  }
+
+  for (let n = 0; n < jobs.length; n++) {
+    const i = jobs[n];
+    evals[i] = await engine.analyse(fens[i], { depth, movetime, multiPv: 2 });
+    onProgress(n + 1, jobs.length);
+  }
+
+  for (let i = fens.length - 1; i >= 0; i--) {
+    if (evals[i]) continue;
+    const next = evals[i + 1];
+    const only = new Chess(fens[i]).moves({ verbose: true })[0];
+    const uci = only ? only.from + only.to + (only.promotion ?? "") : "";
+    const line = next?.lines[0];
+    evals[i] = {
+      fen: fens[i],
+      bestMove: uci || null,
+      lines: line
+        ? [{ cp: line.cp, mate: line.mate, pv: uci ? [uci, ...line.pv] : line.pv, depth: line.depth }]
+        : [],
+    };
   }
 
   const result: MoveAnalysis[] = [];
@@ -125,8 +159,8 @@ export async function analyzeGame(
   for (let i = 0; i < moves.length; i++) {
     const m = moves[i];
     const mover = m.color;
-    const before = evals[i];
-    const after = evals[i + 1];
+    const before = evals[i]!;
+    const after = evals[i + 1]!;
     const uci = m.from + m.to + (m.promotion ?? "");
     const bestUci = before.lines[0]?.pv[0] ?? before.bestMove;
     const winBest = moverWin(before, 0, mover) ?? 50;
@@ -172,7 +206,7 @@ export async function analyzeGame(
   const record: AnalysisRecord = {
     gameId,
     version: ANALYSIS_VERSION,
-    startEval: lineToCp(evals[0].lines[0]),
+    startEval: lineToCp(evals[0]!.lines[0]),
     moves: result,
     accuracy: { w: gameAccuracy(accs.w), b: gameAccuracy(accs.b) },
     createdAt: Date.now(),
